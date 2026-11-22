@@ -292,9 +292,10 @@ Keep every one of these. Do not "fix" them without the owner.
 - **Firewall faithfulness**: the firewall accepts only standard JSON, so `NaN`/`Infinity` are rejected as
   `not_json`. A body too deep for Python is rejected (`too_deep`), never a 500. Removing fields copies only the
   changed path. Non-JSON answers stay rejected.
-- **Every body the service writes passes the firewall schema** (`helm/files/response-schema.json`, identical to
-  `response-schema-depth.json` in redis-enterprise-services; the firewall's limit is 256, documents that say 512 are
-  stale). The limits are **computed from the schema at startup** (owner's decisions 2026-11-16 and 2026-11-17), never
+- **Every body the service writes passes the firewall schema** (`helm/files/response-schema.json`: one object per
+  Redis Enterprise route for RS 8.2.0-25 and 8.2.6-58.26, plus `error_response` and `relay_error` for this service's
+  own error body; built by `tools/build_response_schema.py` in `redis-enterprise-lab/re-map`, notes in
+  `schemas/firewall/RESPONSE-NOTES.md` there; strings are at most 256 unless a regex allows more). The limits are **computed from the schema at startup** (owner's decisions 2026-11-16 and 2026-11-17), never
   configured: `part_length`, `max_parts`, and the `field`, `error` and `rule` lengths. There is no "no limit": a path
   of the error body without a limit stops the start, and so does a recursive schema. Above `max_parts`, the last part
   says how many characters were not sent; a longer `field` is cut from the start, `...` included. `check_own_answers`

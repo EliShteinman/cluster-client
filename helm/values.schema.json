@@ -5,6 +5,7 @@
   "additionalProperties": false,
   "required": [
     "replicaCount",
+    "terminationGracePeriodSeconds",
     "domain",
     "image",
     "containerPort",
@@ -22,6 +23,10 @@
     "replicaCount": {
       "type": "integer",
       "minimum": 1
+    },
+    "terminationGracePeriodSeconds": {
+      "type": "integer",
+      "minimum": 30
     },
     "domain": {
       "$ref": "#/$defs/optionalHost"
@@ -98,9 +103,7 @@
             "termination": {
               "type": "string",
               "enum": [
-                "edge",
-                "passthrough",
-                "reencrypt"
+                "edge"
               ]
             },
             "insecureEdgeTerminationPolicy": {
@@ -179,6 +182,7 @@
         "enabled",
         "image",
         "logLevel",
+        "stateSizeLimit",
         "elasticsearch",
         "resources"
       ],
@@ -215,6 +219,9 @@
         },
         "logLevel": {
           "$ref": "#/$defs/logLevel"
+        },
+        "stateSizeLimit": {
+          "$ref": "#/$defs/quantity"
         },
         "elasticsearch": {
           "type": "object",

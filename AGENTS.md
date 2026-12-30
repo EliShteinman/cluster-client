@@ -50,9 +50,11 @@ visible call. Diagrams: `docs/diagrams/happy-path.drawio.png` (the call that wor
    (**502** `response_rejected`). The answer itself is never changed.
    - empty body (e.g. 204) → not checked;
    - `required_json`: not JSON, or `NaN`/`Infinity` (`refuse_constant`) → rule `not_json`, field `$`;
-   - `check_body`: `best_match` of the schema's errors; `rule` = the keyword, `field` = its `json_path`, `reason` from
-     `redacted_explanation` (the same check on a copy without the redacted fields). The original message is logged at
-     DEBUG;
+   - `check_body`: the body must match one of `allowed_answers` (the objects of the schema's top `anyOf`, checked one by
+     one: the errors of all of them together took hundreds of MB). If none, `closest_answer` picks the object with the
+     shortest errors, another JSON type last, and only its `best_match` is explained: `rule` = the keyword, `field` = its
+     `json_path`, `reason` from `redacted_explanation` (the same object on a copy without the redacted fields). The
+     original message is logged at DEBUG;
    - a body too deep for Python (`RecursionError`) at either step → rule `too_deep`.
 7. **Failure answer.** On any `RequestFailedError` from steps 5–6: `failed_request_answer` (`app/failures/answers.py`)
    builds the `FailureRecord` (`failure_record`, with `redacted_content`) and calls `logged_answer`, which writes the
@@ -272,7 +274,7 @@ Keep every one of these. Do not "fix" them without the owner.
   schemas go through `rules_of` there.
 - `tests/support/cluster_samples/`: 43 real Redis Enterprise answers, passwords replaced; `tests/unit/rules/test_samples.py`
   runs every one through the real files.
-- Layout: `tests/unit/` mirrors `app/`; one file per module or concept. 208 tests today.
+- Layout: `tests/unit/` mirrors `app/`; one file per module or concept. 218 tests today.
 - Run: `uv run pytest`.
 
 ## Diagrams and docs
@@ -300,8 +302,6 @@ Keep every one of these. Do not "fix" them without the owner.
   complicated it is to keep every value, in both directions.
 - `GET /v1/cluster/certificates` is rejected: the schema allows 256 characters for the private keys (`api_key`, ...),
   a real one has about 3,300. Decide: fix the schema in the lab and with IT, or keep the route blocked.
-- With the exact schema (`anyOf` of 155 objects), most rejections say `rule: anyOf`, `field: $`, and do not name the
-  failing field. To check: explain against the closest object.
 - `check_own_answers` tests only the largest error body. A schema that requires `rule`, or puts a `pattern` on
   `reason[*]` or `field`, can pass the startup check and still block a smaller or more varied own answer. Waiting for
   a separate PR.

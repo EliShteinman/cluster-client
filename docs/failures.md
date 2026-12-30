@@ -36,7 +36,7 @@ Notes:
 Every failure answer has `content-type: application/json` and this body:
 
 ```json
-{"error": "response_rejected", "rule": "additionalProperties", "field": "$", "reason": ["'bad key' does not match any of the regexes: ..."]}
+{"error": "response_rejected", "rule": "additionalProperties", "field": "$", "reason": ["Additional properties are not allowed ('bad key' was unexpected)"]}
 ```
 
 | Field | Content | On |
@@ -69,7 +69,8 @@ The `reason` of each failure:
 
 ### Passwords in a rejection
 
-When the body breaks the schema, `rule` and `field` come from the real failure. `reason` is built again from a copy of
+When the body matches no object of the schema, the failure is explained against the closest object, so `rule` and `field`
+name the field that failed. `reason` is built again from a copy of
 the body without the fields in `redacted-fields.json` (the passwords, private keys and tokens Redis returns):
 
 - if the copy fails at the same path, `reason` is that failure's message, without the passwords;

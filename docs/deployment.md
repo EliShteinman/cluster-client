@@ -91,7 +91,7 @@ The service never talks to Elastic. With `collector.enabled=true` the chart adds
 (`otel/opentelemetry-collector-contrib`, `collector.image.tag` 0.164.0, pulled from the same registry:
 `<image.registry>.<domain>/<collector.image.repository>`). It is a native sidecar (an init container with
 `restartPolicy: Always`, Kubernetes 1.29 / OpenShift 4.16 and later): it starts before the service and stops after it, so
-the lines of the shutdown are sent too:
+it is still there for the lines of the shutdown (not tested that the very last line is always read):
 
 - **logs**: the service writes every line at `collector.logLevel` (default DEBUG, passwords included) as JSON to
   `<logs.directory>/<logs.app>`. The collector's `file_log` receiver reads it from the start and remembers its

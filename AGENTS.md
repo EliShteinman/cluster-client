@@ -272,7 +272,7 @@ Keep every one of these. Do not "fix" them without the owner.
   `fake_target` fixture in `tests/conftest.py`).
 - The schema and the redacted fields are the real ones in `helm/files/` (`tests/support/rules.py`, `RULES`); small test
   schemas go through `rules_of` there.
-- `tests/support/cluster_samples/`: 43 real Redis Enterprise answers, passwords replaced; `tests/unit/rules/test_samples.py`
+- `tests/support/cluster_samples/`: 46 real Redis Enterprise answers, passwords replaced; `tests/unit/rules/test_samples.py`
   runs every one through the real files.
 - Layout: `tests/unit/` mirrors `app/`; one file per module or concept. 220 tests today.
 - Run: `uv run pytest`.

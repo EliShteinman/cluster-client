@@ -1,4 +1,10 @@
 [
+  "$.access_token",
+  "$.api_key",
+  "$.cm_key",
+  "$.metrics_exporter_key",
+  "$.proxy_key",
+  "$.syncer_key",
   "$.authentication_admin_pass",
   "$.authentication_redis_pass",
   "$.authentication_sasl_pass",

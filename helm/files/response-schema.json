@@ -7424,12 +7424,48 @@
    "additionalProperties": false,
    "description": "GET /v1/bdbs/{id}/sync_source_stats/{id}"
   },
+  "resp_get_v1_bootstrap__bootstrap_status__error_details__response": {
+   "type": "object",
+   "properties": {
+    "description": {
+     "type": "string",
+     "maxLength": 65536,
+     "pattern": "^[\\t\\n\\r\\x20-\\x7E\\u00A0-\\uFFFF]*$"
+    },
+    "error_code": {
+     "type": "string",
+     "maxLength": 256
+    }
+   },
+   "additionalProperties": false
+  },
+  "resp_get_v1_bootstrap__bootstrap_status__error_details": {
+   "type": "object",
+   "properties": {
+    "message": {
+     "type": "string",
+     "maxLength": 65536,
+     "pattern": "^[\\t\\n\\r\\x20-\\x7E\\u00A0-\\uFFFF]*$"
+    },
+    "response": {
+     "$ref": "#/definitions/resp_get_v1_bootstrap__bootstrap_status__error_details__response"
+    }
+   },
+   "additionalProperties": false
+  },
   "resp_get_v1_bootstrap__bootstrap_status": {
    "type": "object",
    "properties": {
     "end_time": {
      "type": "string",
      "maxLength": 256
+    },
+    "error_code": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "error_details": {
+     "$ref": "#/definitions/resp_get_v1_bootstrap__bootstrap_status__error_details"
     },
     "start_time": {
      "type": "string",

@@ -69,12 +69,12 @@ exhaustive = true
 layers = [
     "main | server",
     "routes",
-    "failures | target | telemetry",
+    "failures | target_client | telemetry",
     "state",
     "access | rules",
-    "models",
-    "logger",
-    "errors | config",
+    "models | logger",
+    "config | errors",
+    "consts",
 ]
 
 [[tool.importlinter.contracts]]
@@ -83,19 +83,9 @@ type = "layers"
 containers = ["app.rules"]
 exhaustive = true
 layers = [
+    "response_check",
     "response_rules",
-    "schema | schema_limits",
     "field_paths",
-    "json_reading",
-]
-
-[[tool.importlinter.contracts]]
-name = "target layers"
-type = "layers"
-containers = ["app.target"]
-exhaustive = true
-layers = [
-    "response_builder | client",
 ]
 
 [[tool.importlinter.contracts]]
@@ -105,7 +95,6 @@ containers = ["app.config"]
 exhaustive = true
 layers = [
     "settings",
-    "server | application | access | headers | forwarding | validation | failures | logging | telemetry",
-    "base | field_types",
-    "constants",
+    "logging",
+    "base",
 ]

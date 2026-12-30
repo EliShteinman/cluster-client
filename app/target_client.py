@@ -1,11 +1,13 @@
 from concurrent.futures import Future, ThreadPoolExecutor
 from contextvars import copy_context
+from functools import partial
 
 import requests
 import urllib3
 from urllib3.exceptions import InsecureRequestWarning, MaxRetryError
 
-from app.config.forwarding import ForwardingSettings
+from app.config.settings import ForwardingSettings
+from app.consts import EDGE_PREFIX, RECOMPUTED_RESPONSE_HEADERS
 from app.errors import (
     ConnectionFailedError,
     InvalidTargetRequestError,
@@ -22,13 +24,13 @@ urllib3.disable_warnings(category=InsecureRequestWarning)
 def send_to_target(*, request: TargetRequest, settings: ForwardingSettings) -> Answer:
     pool: ThreadPoolExecutor = ThreadPoolExecutor(max_workers=1)
     call: Future[requests.Response] = pool.submit(
-        copy_context().run, call_target, request=request, settings=settings
+        copy_context().run, partial(call_target, request=request, settings=settings)
     )
     try:
         response: requests.Response = call.result(timeout=settings.timeout_seconds)
     except TimeoutError as error:
         raise NoResponseError(
-            url=request.url, reason=f"no full answer within {settings.timeout_seconds} seconds"
+            reason=f"cannot reach {request.url}: no full answer within {settings.timeout_seconds} seconds"
         ) from error
     except requests.RequestException as error:
         raise classified_error(url=request.url, error=error) from error
@@ -36,7 +38,7 @@ def send_to_target(*, request: TargetRequest, settings: ForwardingSettings) -> A
         pool.shutdown(wait=False)
     return Answer(
         status_code=response.status_code,
-        headers=returned_headers(response=response, settings=settings),
+        headers=returned_headers(response=response),
         content=response.content,
     )
 
@@ -56,10 +58,10 @@ def call_target(*, request: TargetRequest, settings: ForwardingSettings) -> requ
 @log_debug
 def classified_error(*, url: str, error: requests.RequestException) -> RequestFailedError:
     if isinstance(error, ValueError):
-        return InvalidTargetRequestError(url=url, reason=str(error))
+        return InvalidTargetRequestError(reason=f"cannot send to {url}: {error}")
     if was_not_sent(error=error):
-        return ConnectionFailedError(url=url, reason=str(error))
-    return NoResponseError(url=url, reason=str(error))
+        return ConnectionFailedError(reason=f"cannot reach {url}: {error}")
+    return NoResponseError(reason=f"cannot reach {url}: {error}")
 
 
 @log_debug
@@ -70,10 +72,9 @@ def was_not_sent(*, error: requests.RequestException) -> bool:
 
 
 @log_debug
-def returned_headers(*, response: requests.Response, settings: ForwardingSettings) -> dict[str, str]:
+def returned_headers(*, response: requests.Response) -> dict[str, str]:
     return {
         name: value
         for name, value in response.headers.items()
-        if name.lower() not in settings.recomputed_response_headers
-        and not name.lower().startswith(settings.edge_header_prefix)
+        if name.lower() not in RECOMPUTED_RESPONSE_HEADERS and not name.lower().startswith(EDGE_PREFIX)
     }

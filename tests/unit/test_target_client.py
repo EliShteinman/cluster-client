@@ -3,7 +3,7 @@ import requests
 from requests.structures import CaseInsensitiveDict
 from urllib3.exceptions import ProtocolError
 
-from app.config.forwarding import ForwardingSettings
+from app.config.settings import ForwardingSettings
 from app.errors import (
     ConnectionFailedError,
     InvalidTargetRequestError,
@@ -11,7 +11,7 @@ from app.errors import (
     RequestFailedError,
 )
 from app.models import Answer, TargetRequest
-from app.target.client import returned_headers, send_to_target
+from app.target_client import returned_headers, send_to_target
 from tests.support.fake_target_api import CONNECT_FAILURE, FakeTargetApi, SentRequest
 from tests.support.target_request import TARGET_REQUEST, TARGET_URL
 
@@ -29,22 +29,14 @@ def test_recomputed_headers_are_not_returned() -> None:
     response: requests.Response = requests.Response()
     response.headers = CaseInsensitiveDict(data={"Content-Length": "2", "x-answer": "1"})
 
-    assert returned_headers(response=response, settings=FORWARDING) == {"x-answer": "1"}
-
-
-def test_recomputed_header_is_configured_in_any_case() -> None:
-    response: requests.Response = requests.Response()
-    response.headers = CaseInsensitiveDict(data={"x-drop": "2", "x-answer": "1"})
-    settings: ForwardingSettings = ForwardingSettings(recomputed_response_headers=frozenset({"X-Drop"}))
-
-    assert returned_headers(response=response, settings=settings) == {"x-answer": "1"}
+    assert returned_headers(response=response) == {"x-answer": "1"}
 
 
 def test_edge_headers_of_the_target_are_not_returned() -> None:
     response: requests.Response = requests.Response()
     response.headers = CaseInsensitiveDict(data={"X-Edge-Error": "timeout", "x-answer": "1"})
 
-    assert returned_headers(response=response, settings=FORWARDING) == {"x-answer": "1"}
+    assert returned_headers(response=response) == {"x-answer": "1"}
 
 
 def test_redirects_are_left_to_the_manager(fake_target: FakeTargetApi) -> None:

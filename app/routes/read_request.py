@@ -1,59 +1,57 @@
 from fastapi import HTTPException, Request
 from pydantic import ValidationError
-from pydantic_core import ErrorDetails
 
-from app.config.headers import HeaderSettings
-from app.config.settings import Settings
+from app.consts import (
+    METHOD_HEADER,
+    REFUSED_TARGET_HEADERS,
+    STATUS_OF_FAILURE,
+    TARGET_PREFIX,
+    URL_HEADER,
+    FailureCode,
+)
 from app.logger.decorators import log_debug
 from app.models import TargetRequest
 
 
-@log_debug
 async def read_body(*, request: Request) -> bytes:
     return await request.body()
 
 
 @log_debug
-def read_target_request(*, headers: dict[str, str], body: bytes, settings: Settings) -> TargetRequest:
-    header_names: dict[str, str] = header_of_field(settings=settings.headers)
-    prefix: str = settings.headers.target_prefix
-    target_headers: dict[str, str] = {
-        name.removeprefix(prefix): value for name, value in headers.items() if name.startswith(prefix)
+def target_request_from(*, headers: dict[str, str], body: bytes) -> TargetRequest:
+    own_headers: dict[str, str] = {
+        name: headers[name] for name in (METHOD_HEADER, URL_HEADER) if name in headers
     }
+    target_headers: dict[str, str] = headers_for_target(headers=headers)
     try:
         request: TargetRequest = TargetRequest.model_validate(
-            obj={
-                **{field: headers[name] for field, name in header_names.items() if name in headers},
-                "headers": target_headers,
-                "body": body,
-            }
+            obj={**own_headers, "headers": target_headers, "body": body}
         )
     except ValidationError as error:
-        raise HTTPException(
-            status_code=settings.failures.invalid_request.status_code,
-            detail=[
-                named_by_header(error=detail, headers_by_field=header_names)
-                for detail in error.errors(include_url=False, include_input=False)
-            ],
-        ) from error
-    refused: list[str] = sorted(
-        prefix + name
-        for name in target_headers
-        if not name or name in settings.headers.refused_target_headers
-    )
-    if refused:
-        raise HTTPException(
-            status_code=settings.failures.invalid_request.status_code,
-            detail=settings.headers.refused_reason.format(headers=", ".join(refused)),
-        )
+        raise invalid_request(detail=error.errors(include_url=False, include_input=False)) from error
+    refuse_unsendable_headers(names=set(target_headers))
     return request
 
 
 @log_debug
-def header_of_field(*, settings: HeaderSettings) -> dict[str, str]:
-    return {"method": settings.method, "url": settings.url}
+def headers_for_target(*, headers: dict[str, str]) -> dict[str, str]:
+    return {
+        name.removeprefix(TARGET_PREFIX): value
+        for name, value in headers.items()
+        if name.startswith(TARGET_PREFIX)
+    }
 
 
 @log_debug
-def named_by_header(*, error: ErrorDetails, headers_by_field: dict[str, str]) -> ErrorDetails:
-    return {**error, "loc": tuple(headers_by_field.get(str(part), part) for part in error["loc"])}
+def refuse_unsendable_headers(*, names: set[str]) -> None:
+    refused: list[str] = sorted(TARGET_PREFIX + name for name in names & {"", *REFUSED_TARGET_HEADERS})
+    if refused:
+        names_text: str = ", ".join(refused)
+        raise invalid_request(
+            detail=f"{names_text}: nameless, hop-by-hop and framing headers are never sent to the target"
+        )
+
+
+@log_debug
+def invalid_request(*, detail: object) -> HTTPException:
+    return HTTPException(status_code=STATUS_OF_FAILURE[FailureCode.INVALID_REQUEST], detail=detail)

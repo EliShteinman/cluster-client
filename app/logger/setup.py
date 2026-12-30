@@ -1,7 +1,10 @@
 import logging
+import sys
+from logging.handlers import RotatingFileHandler
 
-from app.config.logging import LoggingSettings
-from app.logger.handlers import console_handler, file_handler
+from app.config.logging import FileSettings, HandlerSettings, LoggingSettings
+from app.consts import FAILURE_LOGGER, TEXT_ENCODING
+from app.logger.formatters import build_formatter
 from app.logger.quiet import QuietRequestFilter
 
 _installed: list[tuple[logging.Logger, logging.Handler]] = []
@@ -10,24 +13,17 @@ _installed: list[tuple[logging.Logger, logging.Handler]] = []
 def configure_logging(*, settings: LoggingSettings) -> None:
     reset_logging()
     root: logging.Logger = logging.getLogger()
+    failures: logging.Logger = logging.getLogger(name=FAILURE_LOGGER)
     root.setLevel(level=settings.level)
     if settings.console.enabled:
-        install(
-            logger=root,
-            handler=console_handler(settings=settings.console, formatting=settings.formatting),
-            settings=settings,
-        )
+        install(logger=root, handler=logging.StreamHandler(stream=sys.stdout), settings=settings.console)
     if settings.file.enabled:
-        install(
-            logger=root,
-            handler=file_handler(settings=settings.file, formatting=settings.formatting),
-            settings=settings,
-        )
+        install(logger=root, handler=file_handler(settings=settings.file), settings=settings.file)
     if settings.failure_file.enabled:
         install(
-            logger=logging.getLogger(name=settings.failure_file.logger_name),
-            handler=file_handler(settings=settings.failure_file, formatting=settings.formatting),
-            settings=settings,
+            logger=failures,
+            handler=file_handler(settings=settings.failure_file),
+            settings=settings.failure_file,
         )
 
 
@@ -38,8 +34,19 @@ def reset_logging() -> None:
     _installed.clear()
 
 
-def install(*, logger: logging.Logger, handler: logging.Handler, settings: LoggingSettings) -> None:
-    kept_level: int = logging.getLevelNamesMapping()[settings.quiet_kept_level]
-    handler.addFilter(filter=QuietRequestFilter(kept_level=kept_level))
+def file_handler(*, settings: FileSettings) -> logging.Handler:
+    settings.path.parent.mkdir(parents=True, exist_ok=True)
+    return RotatingFileHandler(
+        filename=settings.path,
+        maxBytes=settings.max_bytes,
+        backupCount=settings.backup_count,
+        encoding=TEXT_ENCODING,
+    )
+
+
+def install(*, logger: logging.Logger, handler: logging.Handler, settings: HandlerSettings) -> None:
+    handler.setLevel(level=settings.level)
+    handler.setFormatter(fmt=build_formatter(log_format=settings.format))
+    handler.addFilter(filter=QuietRequestFilter())
     logger.addHandler(hdlr=handler)
     _installed.append((logger, handler))

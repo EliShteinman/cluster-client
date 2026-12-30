@@ -1,0 +1,127 @@
+import pytest
+from pydantic import JsonValue
+
+from app.errors import ResponseRejectedError
+from app.rules.field_paths import FieldPath
+from app.rules.response_check import check_body, check_response
+from app.rules.response_rules import ResponseRules
+from tests.support.rules import rules_of
+
+DATABASE_RULES: ResponseRules = rules_of(schema={"properties": {"uid": {"type": "integer"}}})
+NESTED_LISTS_RULES: ResponseRules = rules_of(schema={"type": "array", "items": {"$ref": "#"}})
+TOO_DEEP_TO_READ: bytes = b"[" * 100_000 + b"]" * 100_000
+TOO_DEEP_TO_VALIDATE: bytes = b"[" * 400 + b"]" * 400
+
+
+def refused(*, content: bytes, rules: ResponseRules = DATABASE_RULES) -> ResponseRejectedError:
+    with pytest.raises(ResponseRejectedError) as raised:
+        check_response(content=content, rules=rules)
+    return raised.value
+
+
+def test_an_empty_answer_is_not_checked() -> None:
+    check_response(content=b"", rules=DATABASE_RULES)
+
+
+@pytest.mark.parametrize("content", [b"<html>", b"\xff", b'{"a":"\xff"}'])
+def test_an_answer_that_is_not_json_is_rejected_at_the_root(content: bytes) -> None:
+    assert refused(content=content).field == "$"
+
+
+@pytest.mark.parametrize("content", [b"<html>", b'{"uid": NaN}', b'{"uid": Infinity}', b'{"uid": -Infinity}'])
+def test_only_standard_json_is_accepted(content: bytes) -> None:
+    assert refused(content=content).rule == "not_json"
+
+
+def test_a_schema_violation_names_the_failing_field() -> None:
+    assert refused(content=b'{"uid": "one"}').field == "$.uid"
+
+
+@pytest.mark.parametrize("content", [TOO_DEEP_TO_READ, TOO_DEEP_TO_VALIDATE], ids=["read", "validate"])
+def test_an_answer_nested_too_deeply_is_rejected(content: bytes) -> None:
+    assert refused(content=content, rules=NESTED_LISTS_RULES).rule == "too_deep"
+
+
+REDACTED_FIELD: str = "authentication_admin_pass"
+REDACT_FIELD: tuple[FieldPath, ...] = ((REDACTED_FIELD,),)
+REDACTED_REASON: str = "the failing value is a redacted field"
+FIELD_SCHEMA: dict[str, JsonValue] = {
+    "type": "object",
+    "properties": {REDACTED_FIELD: {"type": "string", "maxLength": 3}, "acl_uid": {"type": "integer"}},
+    "maxProperties": 2,
+}
+
+
+TIED_FAILURES_SCHEMA: dict[str, JsonValue] = {"maxProperties": 2, "required": ["uid"]}
+NESTED_ANY_OF_SCHEMA: dict[str, JsonValue] = {
+    "anyOf": [
+        {
+            "properties": {
+                "config": {
+                    "maxProperties": 2,
+                    "additionalProperties": False,
+                    "patternProperties": {"^[a-z_]+$": {}},
+                }
+            }
+        }
+    ],
+}
+
+
+def rejection(
+    *,
+    body: JsonValue,
+    schema: dict[str, JsonValue] = FIELD_SCHEMA,
+    redacted_fields: tuple[FieldPath, ...] = REDACT_FIELD,
+) -> ResponseRejectedError:
+    with pytest.raises(ResponseRejectedError) as raised:
+        check_body(body=body, rules=rules_of(schema=schema, redacted_fields=redacted_fields))
+    return raised.value
+
+
+def test_failing_password_is_named_as_the_field() -> None:
+    assert rejection(body={REDACTED_FIELD: "TOPSECRET"}).field == f"$.{REDACTED_FIELD}"
+
+
+def test_failing_password_keeps_its_rule() -> None:
+    assert rejection(body={REDACTED_FIELD: "TOPSECRET"}).rule == "maxLength"
+
+
+def test_failing_password_is_explained_without_its_value() -> None:
+    assert rejection(body={REDACTED_FIELD: "TOPSECRET"}).reason == REDACTED_REASON
+
+
+def test_field_is_the_failure_that_blocked_the_answer() -> None:
+    assert rejection(body={REDACTED_FIELD: 5, "acl_uid": "one"}).field == f"$.{REDACTED_FIELD}"
+
+
+def test_reason_of_a_failing_password_ignores_other_failures() -> None:
+    assert rejection(body={REDACTED_FIELD: 5, "acl_uid": "one"}).reason == REDACTED_REASON
+
+
+def test_rule_is_the_failure_that_blocked_the_answer() -> None:
+    body: JsonValue = {REDACTED_FIELD: "x", "name": "db", "port": 1}
+
+    assert rejection(body=body, schema=TIED_FAILURES_SCHEMA).rule == "maxProperties"
+
+
+def test_any_of_failure_is_explained_from_the_redacted_copy() -> None:
+    body: JsonValue = {"config": {"name": "db", REDACTED_FIELD: "x", "bad key": 1}}
+
+    redacted_fields: tuple[FieldPath, ...] = (("config", REDACTED_FIELD),)
+
+    assert (
+        "bad key" in rejection(body=body, schema=NESTED_ANY_OF_SCHEMA, redacted_fields=redacted_fields).reason
+    )
+
+
+def test_reason_is_built_without_the_redacted_fields() -> None:
+    body: JsonValue = {REDACTED_FIELD: "abc", "uid": 1, "name": "db", "port": 1}
+
+    assert "abc" not in rejection(body=body).reason
+
+
+def test_unknown_secret_stays_in_the_reason() -> None:
+    body: JsonValue = {"uid": 1, "name": "db", "new_pass": "TOPSECRET"}
+
+    assert "TOPSECRET" in rejection(body=body).reason

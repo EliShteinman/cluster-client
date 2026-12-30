@@ -49,8 +49,6 @@ spec:
               value: {{ .Values.containerPort | quote }}
             - name: CLUSTER_CLIENT_VALIDATION__SCHEMA_PATH
               value: {{ .Values.files.schema | quote }}
-            - name: CLUSTER_CLIENT_VALIDATION__IGNORED_FIELDS_PATH
-              value: {{ .Values.files.ignoredFields | quote }}
             - name: CLUSTER_CLIENT_VALIDATION__REDACTED_FIELDS_PATH
               value: {{ .Values.files.redactedFields | quote }}
             - name: CLUSTER_CLIENT_LOG__FILE__PATH
@@ -83,10 +81,6 @@ spec:
             - name: files
               mountPath: {{ .Values.files.schema }}
               subPath: response-schema.json
-              readOnly: true
-            - name: files
-              mountPath: {{ .Values.files.ignoredFields }}
-              subPath: ignored-fields.json
               readOnly: true
             - name: files
               mountPath: {{ .Values.files.redactedFields }}

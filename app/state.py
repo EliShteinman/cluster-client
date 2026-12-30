@@ -1,4 +1,3 @@
-from opentelemetry.sdk.trace import TracerProvider
 from starlette.datastructures import State
 
 from app.config.settings import Settings
@@ -20,11 +19,3 @@ def rules_of(*, state: State) -> ResponseRules:
     if not isinstance(rules, ResponseRules):
         raise TypeError("the app state holds no ResponseRules")
     return rules
-
-
-@log_debug
-def tracer_provider_of(*, state: State) -> TracerProvider:
-    tracer_provider: object = state.tracer_provider
-    if not isinstance(tracer_provider, TracerProvider):
-        raise TypeError("the app state holds no TracerProvider")
-    return tracer_provider

@@ -1,58 +1,60 @@
+from pathlib import Path
 from typing import ClassVar, Self
 
-from pydantic import Field, model_validator
+from pydantic import Field, PositiveFloat, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from app.config.access import AccessSettings
-from app.config.application import ApplicationSettings
-from app.config.failures import FailureSettings
-from app.config.forwarding import ForwardingSettings
-from app.config.headers import HeaderSettings
+from app.config.base import BaseConfig
 from app.config.logging import LoggingSettings
-from app.config.server import ServerSettings
-from app.config.telemetry import TelemetrySettings
-from app.config.validation import ValidationSettings
 
-ENV_FILE: str = ".env"
-ENV_PREFIX: str = "CLUSTER_CLIENT_"
-ENV_NESTED_DELIMITER: str = "__"
+
+class ServerSettings(BaseConfig):
+    host: str = Field(default="127.0.0.1")
+    port: int = Field(default=8000, ge=1, le=65535)
+
+
+class AccessSettings(BaseConfig):
+    username: str = Field(pattern=r"^[^:]+$")
+    password: SecretStr = Field(min_length=1)
+
+
+class ValidationSettings(BaseConfig):
+    schema_path: Path = Field(default=Path("helm/files/response-schema.json"))
+    redacted_fields_path: Path = Field(default=Path("helm/files/redacted-fields.json"))
+
+
+class ForwardingSettings(BaseConfig):
+    connect_timeout_seconds: PositiveFloat = Field(default=5.0)
+    timeout_seconds: PositiveFloat = Field(default=28.0)
+
+    @model_validator(mode="after")
+    def connect_within_the_total(self) -> Self:
+        if self.connect_timeout_seconds >= self.timeout_seconds:
+            raise ValueError("connect_timeout_seconds must be shorter than timeout_seconds")
+        return self
+
+
+class TelemetrySettings(BaseConfig):
+    export_enabled: bool = Field(default=False)
+    otlp_endpoint: str = Field(default="http://localhost:4318", pattern=r"[^/]$")
 
 
 class Settings(BaseSettings):
     model_config: ClassVar[SettingsConfigDict] = SettingsConfigDict(
-        env_file=ENV_FILE,
-        env_prefix=ENV_PREFIX,
-        env_nested_delimiter=ENV_NESTED_DELIMITER,
+        env_file=".env",
+        env_prefix="CLUSTER_CLIENT_",
+        env_nested_delimiter="__",
         nested_model_default_partial_update=True,
         extra="ignore",
         frozen=True,
     )
 
     server: ServerSettings = Field(default=ServerSettings())
-    application: ApplicationSettings = Field(default=ApplicationSettings())
     access: AccessSettings
-    headers: HeaderSettings = Field(default=HeaderSettings())
     validation: ValidationSettings = Field(default=ValidationSettings())
     forwarding: ForwardingSettings = Field(default=ForwardingSettings())
-    failures: FailureSettings = Field(default=FailureSettings())
     log: LoggingSettings = Field(default=LoggingSettings())
     telemetry: TelemetrySettings = Field(default=TelemetrySettings())
-
-    @model_validator(mode="after")
-    def own_headers_keep_their_prefixes(self) -> Self:
-        target_prefix: str = self.headers.target_prefix
-        edge_prefix: str = self.forwarding.edge_header_prefix
-        read_headers: list[str] = [self.headers.method, self.headers.url, self.access.header]
-        written_headers: list[str] = [self.failures.error_header, self.failures.target_status_header]
-        forwarded: list[str] = [name for name in read_headers if name.startswith(target_prefix)]
-        fakeable: list[str] = [name for name in written_headers if not name.lower().startswith(edge_prefix)]
-        problems: list[str] = [
-            *(f"{name} must not start with {target_prefix}" for name in forwarded),
-            *(f"{name} must start with {edge_prefix}" for name in fakeable),
-        ]
-        if problems:
-            raise ValueError("; ".join(problems))
-        return self
 
 
 class NoEnvFileSettings(Settings):

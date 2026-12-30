@@ -2,10 +2,8 @@ from pathlib import Path
 
 from pydantic import SecretStr
 
-from app.config.access import AccessSettings
 from app.config.logging import LoggingSettings
-from app.config.server import ServerSettings
-from app.config.settings import NoEnvFileSettings, Settings
+from app.config.settings import AccessSettings, NoEnvFileSettings, ServerSettings, Settings
 from app.main import create_app
 from app.server import serve
 

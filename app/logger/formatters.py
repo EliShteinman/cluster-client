@@ -5,8 +5,10 @@ from datetime import UTC, datetime
 
 from pydantic import JsonValue
 
-from app.config.logging import FormattingSettings, LogFormat
+from app.config.logging import LogFormat
 
+LINE_PATTERN: str = "%(asctime)s | %(levelname)-8s | %(name)s | trace_id=%(otelTraceID)s | %(message)s"
+DATE_FORMAT: str = "%Y-%m-%dT%H:%M:%S%z"
 NO_TRACE: str = "0"
 MISSING_TRACE_PLACEHOLDER: str = "-"
 TRACE_FIELDS: dict[str, str] = {"trace_id": "otelTraceID", "span_id": "otelSpanID"}
@@ -66,7 +68,7 @@ def with_trace_placeholders(*, record: logging.LogRecord) -> logging.LogRecord:
     return shown
 
 
-def build_formatter(*, log_format: LogFormat, settings: FormattingSettings) -> logging.Formatter:
+def build_formatter(*, log_format: LogFormat) -> logging.Formatter:
     if log_format is LogFormat.JSON:
         return JsonFormatter()
-    return LineFormatter(fmt=settings.line_pattern, datefmt=settings.date_format)
+    return LineFormatter(fmt=LINE_PATTERN, datefmt=DATE_FORMAT)

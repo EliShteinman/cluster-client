@@ -1,139 +1,124 @@
-from fastapi.security import HTTPBasic
-from starlette.requests import Request
+from fastapi.openapi.models import HTTPBase
+from fastapi.openapi.models import SecurityBase as SecurityModel
+from fastapi.security.base import SecurityBase
 
-from app.access import login_challenge
-from app.config.failures import FailureCode
-from app.config.settings import Settings
-from app.config.telemetry import TelemetrySettings
-from app.failures.answers import failure_codes
+from app.consts import (
+    CHALLENGE_HEADER,
+    DOCUMENTED_TARGET_HEADERS,
+    ERROR_HEADER,
+    EXPOSED_HEADERS_HEADER,
+    LOGIN_CHALLENGE,
+    METHOD_HEADER,
+    REFUSED_TARGET_HEADERS,
+    STATUS_OF_FAILURE,
+    TARGET_PREFIX,
+    TARGET_STATUS_HEADER,
+    TRACE_HEADER,
+    TRACE_RESPONSE_HEADER,
+    URL_HEADER,
+    FailureCode,
+)
 from app.logger.decorators import log_debug
 from app.models import FailureBody, TargetRequest
-from app.routes.read_request import header_of_field
 
 type OpenApiObject = dict[str, object]
 
 
-class BasicAuthDocumentation(HTTPBasic):
-    async def __call__(self, request: Request) -> None:  # pyright: ignore[reportIncompatibleMethodOverride]
+class ManagerLoginDocumentation(SecurityBase):
+    def __init__(self) -> None:
+        self.scheme_name: str = "manager"
+        self.model: SecurityModel = HTTPBase(
+            scheme="basic", description="The manager's username and password, checked on every call"
+        )
+
+    def __call__(self) -> None:
         return None
 
 
-@log_debug
-def failure_responses(*, settings: Settings) -> dict[int | str, OpenApiObject]:
-    codes: list[FailureCode] = failure_codes(settings=settings.failures)
-    statuses: list[int] = sorted({code.status_code for code in codes})
-    return {
-        status: documented_failure(
-            status=status,
-            error_codes=[code.error_code for code in codes if code.status_code == status],
-            settings=settings,
-        )
-        for status in statuses
-    }
-
-
-@log_debug
-def documented_failure(*, status: int, error_codes: list[str], settings: Settings) -> OpenApiObject:
-    headers: OpenApiObject = {
-        settings.failures.error_header: {
-            "description": "On every answer the cluster client writes itself; never on a target answer",
-            "schema": {"type": "string", "enum": error_codes},
-        }
-    }
-    if status == settings.failures.rejected.status_code:
-        headers[settings.failures.target_status_header] = {
-            "description": f"The target's status, on {settings.failures.rejected.error_code} only",
+MANAGER_LOGIN: ManagerLoginDocumentation = ManagerLoginDocumentation()
+TRACE_RESPONSE_HEADERS: OpenApiObject = {
+    TRACE_RESPONSE_HEADER: {
+        "description": "The trace of this call (the manager's, if sent); its log lines carry its id",
+        "schema": {"type": "string"},
+    },
+    EXPOSED_HEADERS_HEADER: {
+        "description": f"Always {TRACE_RESPONSE_HEADER}, set by OpenTelemetry with it",
+        "schema": {"type": "string"},
+    },
+}
+HEADERS_OF_STATUS: dict[int, OpenApiObject] = {
+    STATUS_OF_FAILURE[FailureCode.RESPONSE_REJECTED]: {
+        TARGET_STATUS_HEADER: {
+            "description": f"The target's status, on {FailureCode.RESPONSE_REJECTED} only",
             "schema": {"type": "integer"},
         }
-    if status == settings.failures.unauthorized.status_code:
-        headers[settings.access.challenge_header] = {
-            "description": f"On {settings.failures.unauthorized.error_code}: the login the client asks for",
-            "schema": {"type": "string", "example": login_challenge(settings=settings.access)},
+    },
+    STATUS_OF_FAILURE[FailureCode.UNAUTHORIZED]: {
+        CHALLENGE_HEADER: {
+            "description": f"On {FailureCode.UNAUTHORIZED}: the login the client asks for",
+            "schema": {"type": "string", "example": LOGIN_CHALLENGE},
         }
+    },
+}
+
+
+@log_debug
+def failure_responses() -> dict[int | str, OpenApiObject]:
+    responses: dict[int | str, OpenApiObject] = {}
+    for status in sorted(set(STATUS_OF_FAILURE.values())):
+        responses[status] = documented_failure(status=status)
+    return responses
+
+
+@log_debug
+def documented_failure(*, status: int) -> OpenApiObject:
+    codes: list[str] = [code.value for code in FailureCode if STATUS_OF_FAILURE[code] == status]
     return {
         "model": FailureBody,
-        "description": ", ".join(error_codes),
-        "headers": {**headers, **trace_response_header(settings=settings.telemetry)},
-    }
-
-
-@log_debug
-def trace_response_header(*, settings: TelemetrySettings) -> OpenApiObject:
-    return {
-        settings.trace_response_header: {
-            "description": "The trace of this call (the manager's, if sent); its log lines carry its id",
-            "schema": {"type": "string"},
-        },
-        settings.exposed_headers_header: {
-            "description": f"Always {settings.trace_response_header}, set by OpenTelemetry with it",
-            "schema": {"type": "string"},
+        "description": ", ".join(codes),
+        "headers": {
+            ERROR_HEADER: {
+                "description": "On every answer the cluster client writes itself; never on a target answer",
+                "schema": {"type": "string", "enum": codes},
+            },
+            **HEADERS_OF_STATUS.get(status, {}),
+            **TRACE_RESPONSE_HEADERS,
         },
     }
 
 
 @log_debug
-def request_documentation(*, settings: Settings) -> OpenApiObject:
-    return {
-        "description": forwarding_rule(settings=settings),
-        "parameters": [
-            *target_request_headers(settings=settings),
-            *documented_target_headers(settings=settings),
-            trace_request_header(settings=settings.telemetry),
-        ],
-        "requestBody": {
-            "required": False,
-            "description": "Sent to the target as is",
-            "content": {"*/*": {"schema": {}}},
-        },
-    }
+def documented_header(*, name: str, **details: object) -> OpenApiObject:
+    return {"name": name, "in": "header", "required": False, "schema": {"type": "string"}, **details}
 
 
-@log_debug
-def trace_request_header(*, settings: TelemetrySettings) -> OpenApiObject:
-    return {
-        "name": settings.trace_header,
-        "in": "header",
+REQUEST_FIELDS: OpenApiObject = TargetRequest.model_json_schema(by_alias=False)["properties"]
+REQUEST_DOCUMENTATION: OpenApiObject = {
+    "description": (
+        f"Every header that starts with {TARGET_PREFIX} is sent to the target without the prefix "
+        f"({TARGET_PREFIX}authorization becomes authorization); no other header reaches the target. "
+        f"{METHOD_HEADER} and {URL_HEADER} are read, never sent. "
+        f"Refused with {FailureCode.INVALID_REQUEST}: {TARGET_PREFIX} alone (no name), "
+        f"{', '.join(TARGET_PREFIX + name for name in sorted(REFUSED_TARGET_HEADERS))}."
+    ),
+    "parameters": [
+        documented_header(name=METHOD_HEADER, required=True, schema=REQUEST_FIELDS["method"]),
+        documented_header(name=URL_HEADER, required=True, schema=REQUEST_FIELDS["url"]),
+        *(
+            documented_header(
+                name=TARGET_PREFIX + name,
+                description=f"Sent to the target as {name}; left out, the target gets no {name}",
+            )
+            for name in DOCUMENTED_TARGET_HEADERS
+        ),
+        documented_header(
+            name=TRACE_HEADER,
+            description="The manager's trace; the call to the target and every log line continue it",
+        ),
+    ],
+    "requestBody": {
         "required": False,
-        "description": "The manager's trace; the call to the target and every log line continue it",
-        "schema": {"type": "string"},
-    }
-
-
-@log_debug
-def forwarding_rule(*, settings: Settings) -> str:
-    prefix: str = settings.headers.target_prefix
-    refused: str = ", ".join(prefix + name for name in sorted(settings.headers.refused_target_headers))
-    return (
-        f"Every header that starts with {prefix} is sent to the target without the prefix "
-        f"({prefix}authorization becomes authorization); no other header reaches the target. "
-        f"{settings.headers.method} and {settings.headers.url} are read, never sent. "
-        f"Refused with {settings.failures.invalid_request.error_code}: {prefix} alone (no name), {refused}."
-    )
-
-
-@log_debug
-def target_request_headers(*, settings: Settings) -> list[OpenApiObject]:
-    field_schemas: OpenApiObject = TargetRequest.model_json_schema()["properties"]
-    return [
-        {
-            "name": header,
-            "in": "header",
-            "required": TargetRequest.model_fields[field].is_required(),
-            "schema": field_schemas[field],
-        }
-        for field, header in header_of_field(settings=settings.headers).items()
-    ]
-
-
-@log_debug
-def documented_target_headers(*, settings: Settings) -> list[OpenApiObject]:
-    return [
-        {
-            "name": settings.headers.target_prefix + name,
-            "in": "header",
-            "required": False,
-            "description": f"Sent to the target as {name}; left out, the target gets no {name}",
-            "schema": {"type": "string"},
-        }
-        for name in settings.headers.documented_target_headers
-    ]
+        "description": "Sent to the target as is",
+        "content": {"*/*": {"schema": {}}},
+    },
+}

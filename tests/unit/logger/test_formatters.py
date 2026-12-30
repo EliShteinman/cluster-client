@@ -1,9 +1,9 @@
 import logging
 
-from app.config.logging import FormattingSettings, LogFormat
+from app.config.logging import LogFormat
 from app.logger.formatters import build_formatter
 
-LINE: logging.Formatter = build_formatter(log_format=LogFormat.LINE, settings=FormattingSettings())
+LINE: logging.Formatter = build_formatter(log_format=LogFormat.LINE)
 
 
 def record_with_trace(trace_id: str | None) -> logging.LogRecord:

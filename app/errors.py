@@ -1,24 +1,16 @@
 from pathlib import Path
 from typing import ClassVar
 
+from app.consts import ACCESS_HEADER, FailureCode
+
 
 class ClusterClientError(Exception):
     pass
 
 
-class ConfigFileLoadError(ClusterClientError):
-    content: ClassVar[str]
-
+class RuntimeFileError(ClusterClientError):
     def __init__(self, *, path: Path, reason: str) -> None:
-        super().__init__(f"cannot load {self.content} from {path}: {reason}")
-
-
-class SchemaLoadError(ConfigFileLoadError):
-    content: ClassVar[str] = "the response schema"
-
-
-class FieldPathsLoadError(ConfigFileLoadError):
-    content: ClassVar[str] = "the field paths"
+        super().__init__(f"cannot use {path}: {reason}")
 
 
 class NonStandardJsonError(ClusterClientError, ValueError):
@@ -27,11 +19,13 @@ class NonStandardJsonError(ClusterClientError, ValueError):
 
 
 class AccessDeniedError(ClusterClientError):
-    def __init__(self, *, header: str) -> None:
-        super().__init__(f"the {header} header is missing or does not hold the expected credentials")
+    def __init__(self) -> None:
+        super().__init__(f"the {ACCESS_HEADER} header is missing or does not hold the expected credentials")
 
 
 class RequestFailedError(ClusterClientError):
+    code: ClassVar[FailureCode]
+
     def __init__(self, *, reason: str, field: str | None = None, rule: str | None = None) -> None:
         super().__init__(reason)
         self.reason: str = reason
@@ -39,23 +33,17 @@ class RequestFailedError(ClusterClientError):
         self.rule: str | None = rule
 
 
-class TargetUnreachableError(RequestFailedError):
-    def __init__(self, *, url: str, reason: str) -> None:
-        super().__init__(reason=f"cannot reach {url}: {reason}")
-
-
-class ConnectionFailedError(TargetUnreachableError):
-    pass
-
-
-class NoResponseError(TargetUnreachableError):
-    pass
-
-
 class InvalidTargetRequestError(RequestFailedError):
-    def __init__(self, *, url: str, reason: str) -> None:
-        super().__init__(reason=f"cannot send to {url}: {reason}")
+    code: ClassVar[FailureCode] = FailureCode.INVALID_REQUEST
+
+
+class ConnectionFailedError(RequestFailedError):
+    code: ClassVar[FailureCode] = FailureCode.CONNECTION_FAILED
+
+
+class NoResponseError(RequestFailedError):
+    code: ClassVar[FailureCode] = FailureCode.TIMEOUT
 
 
 class ResponseRejectedError(RequestFailedError):
-    pass
+    code: ClassVar[FailureCode] = FailureCode.RESPONSE_REJECTED

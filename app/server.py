@@ -1,7 +1,7 @@
 import uvicorn
 from fastapi import FastAPI
 
-from app.config.server import ServerSettings
+from app.config.settings import ServerSettings
 from app.logger.decorators import log_debug
 
 
@@ -11,7 +11,7 @@ def serve(*, app: FastAPI, settings: ServerSettings) -> None:
         app=app,
         host=settings.host,
         port=settings.port,
-        server_header=settings.server_header,
-        date_header=settings.date_header,
+        server_header=False,
+        date_header=False,
         log_config=None,
     )

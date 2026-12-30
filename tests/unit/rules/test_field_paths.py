@@ -5,8 +5,8 @@ from pathlib import Path
 import pytest
 from pydantic import JsonValue
 
-from app.errors import FieldPathsLoadError
-from app.rules.field_paths import ALL_ITEMS, FieldPath, load_field_paths, remove_fields
+from app.errors import RuntimeFileError
+from app.rules.field_paths import ALL_ITEMS, FieldPath, load_field_paths, without_fields
 
 DATABASES: list[JsonValue] = [
     {"uid": 1, "shards_placement": "dense", "endpoints": [{"internal_id": 5, "port": 12000}]},
@@ -38,7 +38,7 @@ def test_paths_are_read_from_the_file(tmp_path: Path) -> None:
     ids=["not json", "not a list", "no root", "ends in [*]", "item index"],
 )
 def test_unusable_file_is_reported(tmp_path: Path, content: str) -> None:
-    with pytest.raises(FieldPathsLoadError, match=r"field-paths\.json"):
+    with pytest.raises(RuntimeFileError, match=r"field-paths\.json"):
         load_field_paths(path=write(tmp_path=tmp_path, content=content))
 
 
@@ -58,12 +58,12 @@ def test_unusable_file_is_reported(tmp_path: Path, content: str) -> None:
     ids=["field in every item", "nested field", "absent field"],
 )
 def test_only_the_named_field_is_removed(field_path: FieldPath, expected: list[JsonValue]) -> None:
-    assert remove_fields(body=DATABASES, field_paths=(field_path,)) == expected
+    assert without_fields(body=DATABASES, field_paths=(field_path,)) == expected
 
 
 def test_the_original_body_is_left_untouched() -> None:
-    original: list[JsonValue] = copy.deepcopy(x=DATABASES)
+    before: list[JsonValue] = copy.deepcopy(x=DATABASES)
 
-    remove_fields(body=DATABASES, field_paths=((ALL_ITEMS, "shards_placement"),))
+    without_fields(body=DATABASES, field_paths=((ALL_ITEMS, "shards_placement"),))
 
-    assert original == DATABASES
+    assert before == DATABASES

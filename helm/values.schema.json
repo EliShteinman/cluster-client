@@ -121,14 +121,10 @@
       "additionalProperties": false,
       "required": [
         "schema",
-        "ignoredFields",
         "redactedFields"
       ],
       "properties": {
         "schema": {
-          "$ref": "#/$defs/absolutePath"
-        },
-        "ignoredFields": {
           "$ref": "#/$defs/absolutePath"
         },
         "redactedFields": {
@@ -316,7 +312,6 @@
             "CLUSTER_CLIENT_SERVER__HOST",
             "CLUSTER_CLIENT_SERVER__PORT",
             "CLUSTER_CLIENT_VALIDATION__SCHEMA_PATH",
-            "CLUSTER_CLIENT_VALIDATION__IGNORED_FIELDS_PATH",
             "CLUSTER_CLIENT_VALIDATION__REDACTED_FIELDS_PATH",
             "CLUSTER_CLIENT_LOG__FILE__PATH",
             "CLUSTER_CLIENT_LOG__FAILURE_FILE__PATH"

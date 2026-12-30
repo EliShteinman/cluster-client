@@ -5,17 +5,17 @@ import re
 import pytest
 from starlette.types import Message, Receive, Scope, Send
 
+from app.consts import QUIET_PATHS
 from app.logger.quiet import QuietPathsMiddleware, QuietRequestFilter, quiet_request
 from app.main import excluded_urls
 
-QUIET_PATHS: frozenset[str] = frozenset({"/health/live", "/health/ready"})
 RECORD: logging.LogRecord = logging.makeLogRecord(
     dict={"msg": "GET /health/live 200", "levelno": logging.INFO}
 )
 WARNING_RECORD: logging.LogRecord = logging.makeLogRecord(
     dict={"msg": "invalid_request: method not allowed", "levelno": logging.WARNING}
 )
-QUIET_FILTER: QuietRequestFilter = QuietRequestFilter(kept_level=logging.WARNING)
+QUIET_FILTER: QuietRequestFilter = QuietRequestFilter()
 
 
 async def no_message() -> Message:
@@ -32,7 +32,7 @@ def quiet_while_handling(*, path: str) -> bool:
     async def app(scope: Scope, receive: Receive, send: Send) -> None:
         seen.append(quiet_request.get())
 
-    middleware: QuietPathsMiddleware = QuietPathsMiddleware(app, paths=QUIET_PATHS)
+    middleware: QuietPathsMiddleware = QuietPathsMiddleware(app)
     asyncio.run(main=middleware({"type": "http", "path": path}, no_message, ignore))
     return seen[0]
 

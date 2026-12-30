@@ -33,6 +33,9 @@
    "$ref": "#/definitions/resp_get_v1_actions_guid"
   },
   {
+   "$ref": "#/definitions/resp_get_v1_actions_guid__state_machine"
+  },
+  {
    "$ref": "#/definitions/resp_get_v1_bdb_groups"
   },
   {
@@ -4683,6 +4686,62 @@
    },
    "additionalProperties": false,
    "description": "GET /v1/actions/{guid}"
+  },
+  "resp_get_v1_actions_guid__state_machine": {
+   "type": "object",
+   "properties": {
+    "action_uid": {
+     "type": "string",
+     "maxLength": 36
+    },
+    "creation_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "error_code": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "heartbeat": {
+     "type": "integer",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "name": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "node_uid": {
+     "type": "string",
+     "maxLength": 3
+    },
+    "object_name": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "outer_state": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "pending_ops": {
+     "$ref": "#/definitions/resp_get_v1_actions_bdb_id__entries____list___item__pending_ops"
+    },
+    "progress": {
+     "type": "number",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "state": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "status": {
+     "type": "string",
+     "maxLength": 256
+    }
+   },
+   "additionalProperties": false,
+   "description": "GET /v1/actions/{guid}: a running state machine"
   },
   "resp_get_v1_bdb_groups__bdb_groups_item": {
    "type": "object",

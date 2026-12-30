@@ -74,7 +74,7 @@ layers = [
     "access | rules",
     "models | logger",
     "config | errors",
-    "consts",
+    "consts | http_url",
 ]
 
 [[tool.importlinter.contracts]]

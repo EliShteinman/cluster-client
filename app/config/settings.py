@@ -6,6 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.config.base import BaseConfig
 from app.config.logging import LoggingSettings
+from app.http_url import BaseUrlText
 
 
 class ServerSettings(BaseConfig):
@@ -36,7 +37,7 @@ class ForwardingSettings(BaseConfig):
 
 class TelemetrySettings(BaseConfig):
     export_enabled: bool = Field(default=False)
-    otlp_endpoint: str = Field(default="http://localhost:4318", pattern=r"[^/]$")
+    otlp_endpoint: BaseUrlText = Field(default="http://localhost:4318")
 
 
 class Settings(BaseSettings):

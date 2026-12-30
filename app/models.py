@@ -1,19 +1,13 @@
-from typing import Annotated, ClassVar, Literal
+from typing import ClassVar, Literal
 
-from pydantic import AfterValidator, AnyHttpUrl, BaseModel, ConfigDict, Field, TypeAdapter
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.consts import HTTP_NAME_PATTERN, METHOD_HEADER, URL_HEADER
-
-HTTP_URL: TypeAdapter[AnyHttpUrl] = TypeAdapter(type=AnyHttpUrl)
+from app.http_url import HttpUrlText
 
 
 class FrozenModel(BaseModel):
     model_config: ClassVar[ConfigDict] = ConfigDict(frozen=True)
-
-
-def checked_http_url(url: str) -> str:
-    HTTP_URL.validate_python(url)
-    return url
 
 
 class TargetRequest(FrozenModel):
@@ -24,7 +18,7 @@ class TargetRequest(FrozenModel):
         pattern=HTTP_NAME_PATTERN,
         description="Any HTTP method; sent as requests sends it, in upper case",
     )
-    url: Annotated[str, AfterValidator(func=checked_http_url)] = Field(
+    url: HttpUrlText = Field(
         alias=URL_HEADER,
         description="An http or https URL of any length; sent as requests sends it, query included",
     )

@@ -21,32 +21,24 @@ def log_debug[**P, R](function: Callable[P, R]) -> Callable[P, R]:
         try:
             result: R = function(*args, **kwargs)
         except Exception as error:
-            took: float = elapsed_ms(started=started)
-            logger.debug(msg=f"{name} raised {error!r} in {took} ms", extra={"duration_ms": took})
+            log_end(logger=logger, text=f"{name} raised {error!r}", started=started)
             raise
-        took = elapsed_ms(started=started)
-        logger.debug(msg=f"{name} returned {result!r} in {took} ms", extra={"duration_ms": took})
+        log_end(logger=logger, text=f"{name} returned {result!r}", started=started)
         return result
 
     return wrapper
+
+
+def log_end(*, logger: logging.Logger, text: str, started: float) -> None:
+    took: float = elapsed_ms(started=started)
+    logger.debug(msg=f"{text} in {took} ms", extra={"duration_ms": took})
 
 
 def log_info[**P, R](
     *, inputs: tuple[str, ...] = (), outputs: tuple[str, ...] = ()
 ) -> Callable[[Callable[P, R]], Callable[P, R]]:
     def decorate(function: Callable[P, R]) -> Callable[P, R]:
-        logger: logging.Logger = logger_of(function=function)
-        name: str = function.__qualname__
         signature: inspect.Signature = inspect.signature(obj=function)
-
-        def log_step(*, shown: NamedValues, outcome: NamedValues, started: float, **extra: object) -> None:
-            took: float = elapsed_ms(started=started)
-            line: list[object] = [name, *shown.values()]
-            line += ["->", *outcome.values()] if outcome else []
-            logger.info(
-                msg=" ".join(map(str, [*line, f"in {took} ms"])),
-                extra={"inputs": shown, "duration_ms": took, **extra},
-            )
 
         @functools.wraps(wrapped=function)
         def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
@@ -56,15 +48,40 @@ def log_info[**P, R](
                 result: R = function(*args, **kwargs)
             except Exception as error:
                 failed: str = type(error).__name__
-                log_step(shown=shown, outcome={"error": failed}, started=started, error=failed)
+                log_step(
+                    function=function,
+                    shown=shown,
+                    outcome={"error": failed},
+                    started=started,
+                    extra={"error": failed},
+                )
                 raise
             picked: NamedValues = read_paths(source=result, paths=outputs)
-            log_step(shown=shown, outcome=picked, started=started, outputs=picked)
+            log_step(
+                function=function, shown=shown, outcome=picked, started=started, extra={"outputs": picked}
+            )
             return result
 
         return wrapper
 
     return decorate
+
+
+def log_step(
+    *,
+    function: Callable[..., object],
+    shown: NamedValues,
+    outcome: NamedValues,
+    started: float,
+    extra: NamedValues,
+) -> None:
+    took: float = elapsed_ms(started=started)
+    line: list[object] = [function.__qualname__, *shown.values()]
+    line += ["->", *outcome.values()] if outcome else []
+    logger_of(function=function).info(
+        msg=" ".join(map(str, [*line, f"in {took} ms"])),
+        extra={"inputs": shown, "duration_ms": took, **extra},
+    )
 
 
 def logger_of(*, function: object) -> logging.Logger:

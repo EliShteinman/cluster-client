@@ -50,7 +50,7 @@ Every failure answer has `content-type: application/json` and this body:
 The body itself must pass the firewall, so its limits come from `response-schema.json` at startup:
 
 - each part of `reason` is at most the `maxLength` of `$.reason[*]` (256 today);
-- `reason` has at most the `maxItems` of `$.reason` (500 today); when the text is longer, the last part says how many
+- `reason` has at most the `maxItems` of `$.reason` (256 today); when the text is longer, the last part says how many
   characters were not sent (`{count} more characters were not sent`);
 - `field` is at most the `maxLength` of `$.field` (256 today), `...` included.
 

@@ -131,6 +131,11 @@ def test_record_leaves_out_the_redacted_fields() -> None:
     assert json.loads(s=failure.target_response or "") == {"uid": "one"}
 
 
+def test_content_with_a_byte_order_mark_is_redacted_too() -> None:
+    content: bytes = b'\xef\xbb\xbf{"api_key": "TOPSECRET"}'
+    assert "TOPSECRET" not in redacted_content(content=content, redacted_fields=RULES.redacted_fields)
+
+
 def test_content_that_is_not_json_is_kept_as_text() -> None:
     assert redacted_content(content=b"<html>", redacted_fields=REDACT_PASSWORD) == "<html>"
 

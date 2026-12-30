@@ -73,7 +73,7 @@ def failure_record(
 def redacted_content(*, content: bytes, redacted_fields: tuple[FieldPath, ...]) -> str:
     text: str = content.decode(encoding=TEXT_ENCODING, errors="replace")
     try:
-        body: JsonValue = read_json(content=text)
+        body: JsonValue = read_json(content=content)
         redacted: JsonValue = without_fields(body=body, field_paths=redacted_fields)
         return text if redacted == body else json.dumps(obj=redacted, ensure_ascii=False)
     except ValueError, RecursionError:

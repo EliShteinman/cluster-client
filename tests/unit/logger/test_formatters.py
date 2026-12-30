@@ -1,9 +1,17 @@
 import logging
 
+import pytest
+
 from app.config.logging import LogFormat
 from app.logger.formatters import build_formatter
 
 LINE: logging.Formatter = build_formatter(log_format=LogFormat.LINE)
+
+
+@pytest.mark.parametrize("log_format", list(LogFormat))
+def test_a_character_utf_8_cannot_hold_is_written_escaped(log_format: LogFormat) -> None:
+    record: logging.LogRecord = logging.makeLogRecord(dict={"name": "app", "msg": "bad \ud800 text"})
+    assert "bad \\ud800 text" in build_formatter(log_format=log_format).format(record=record)
 
 
 def record_with_trace(trace_id: str | None) -> logging.LogRecord:

@@ -7,7 +7,6 @@ from operator import is_not_none
 from pydantic import BaseModel
 
 from app.config.logging import LogFormat
-from app.consts import TEXT_ENCODING
 
 LINE_PATTERN: str = "%(asctime)s | %(levelname)-8s | %(name)s | trace_id=%(otelTraceID)s | %(message)s"
 DATE_FORMAT: str = "%Y-%m-%dT%H:%M:%S%z"
@@ -41,7 +40,7 @@ class JsonFormatter(logging.Formatter):
         filled: dict[str, object] = {
             name: value for name, value in log_line_of(record=record) if is_not_none(value)
         }
-        return writable(text=json.dumps(obj=filled, ensure_ascii=False, default=str))
+        return json.dumps(obj=filled, ensure_ascii=False, default=str)
 
 
 def log_line_of(*, record: logging.LogRecord) -> LogLine:
@@ -68,7 +67,7 @@ def extra_fields_of(*, record: logging.LogRecord) -> dict[str, object]:
 
 class LineFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
-        return writable(text=super().format(record=with_trace_placeholders(record=record)))
+        return super().format(record=with_trace_placeholders(record=record))
 
 
 def with_trace_placeholders(*, record: logging.LogRecord) -> logging.LogRecord:
@@ -77,10 +76,6 @@ def with_trace_placeholders(*, record: logging.LogRecord) -> logging.LogRecord:
         if not trace_value(record=shown, source=source):
             setattr(shown, source, MISSING_TRACE_PLACEHOLDER)
     return shown
-
-
-def writable(*, text: str) -> str:
-    return text.encode(encoding=TEXT_ENCODING, errors="backslashreplace").decode(encoding=TEXT_ENCODING)
 
 
 def build_formatter(*, log_format: LogFormat) -> logging.Formatter:

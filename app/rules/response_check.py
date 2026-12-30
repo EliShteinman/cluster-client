@@ -1,8 +1,8 @@
 # pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false
 import json
 import logging
-from collections.abc import Iterable
-from functools import partial
+from collections.abc import Iterable, Iterator
+from heapq import heappop, heappush
 from typing import Any
 
 from jsonschema.exceptions import ValidationError, best_match, relevance
@@ -16,6 +16,8 @@ from app.rules.redacted_fields import without_fields
 from app.rules.response_rules import ResponseRules
 
 ROOT: str = "$"
+
+type Search = tuple[float, int, int, Iterator[ValidationError]]
 
 
 @log_debug
@@ -52,9 +54,10 @@ def refuse_constant(constant: str) -> JsonValue:
 
 @log_debug
 def check_body(*, body: JsonValue, rules: ResponseRules) -> None:
-    if any(answer.is_valid(instance=body) for answer in rules.allowed_answers):
+    answers: tuple[Validator, ...] = answers_of_type(body=body, answers=rules.allowed_answers)
+    if any(answer.is_valid(instance=body) for answer in answers):
         return
-    answer: Validator = closest_answer(body=body, answers=rules.allowed_answers)
+    answer: Validator = closest_answer(body=body, answers=answers)
     error: ValidationError = best_match(errors=answer.iter_errors(instance=body))
     logging.getLogger(name=__name__).debug(msg=f"{error.json_path} breaks the schema: {error.message}")
     raise ResponseRejectedError(
@@ -68,14 +71,26 @@ def check_body(*, body: JsonValue, rules: ResponseRules) -> None:
     )
 
 
+def answers_of_type(*, body: JsonValue, answers: tuple[Validator, ...]) -> tuple[Validator, ...]:
+    empty: JsonValue = type(body)()
+    return tuple(answer for answer in answers if not refuses_type(answer=answer, empty=empty)) or answers
+
+
+def refuses_type(*, answer: Validator, empty: JsonValue) -> bool:
+    return any(error.validator == "type" and not error.path for error in answer.iter_errors(instance=empty))
+
+
 def closest_answer(*, body: JsonValue, answers: tuple[Validator, ...]) -> Validator:
-    return min(answers, key=partial(wrong_share, body))
-
-
-def wrong_share(body: JsonValue, answer: Validator) -> tuple[float, int]:
-    errors: list[ValidationError] = list(answer.iter_errors(instance=body))
-    deepest: int = max(len(error.path) for error in errors)
-    return sum(share_of(body=body, error=error) for error in errors), -deepest
+    searches: list[Search] = [
+        (0.0, 0, index, answer.iter_errors(instance=body)) for index, answer in enumerate(answers)
+    ]
+    while True:
+        wrong_share, depth, index, errors = heappop(searches)
+        error: ValidationError | None = next(errors, None)
+        if not error:
+            return answers[index]
+        wrong_share += share_of(body=body, error=error)
+        heappush(searches, (wrong_share, min(depth, -len(error.path)), index, errors))
 
 
 def share_of(*, body: JsonValue, error: ValidationError) -> float:
@@ -88,6 +103,9 @@ def share_of(*, body: JsonValue, error: ValidationError) -> float:
         case "additionalProperties":
             schema: Any = error.schema
             return share * len(node.keys() - schema.get("properties", {}).keys()) / len(node)
+        case "maxItems":
+            limit: Any = error.validator_value
+            return share * (len(node) - limit) / len(node)
         case "required":
             return share / (len(node) + 1)
         case _:
@@ -96,12 +114,13 @@ def share_of(*, body: JsonValue, error: ValidationError) -> float:
 
 @log_debug
 def redacted_explanation(*, body: JsonValue, json_path: str, answer: Validator) -> str:
-    errors: list[ValidationError] = every_error(errors=answer.iter_errors(instance=body))
-    at_path: list[ValidationError] = [error for error in errors if error.json_path == json_path]
-    if not at_path:
-        return "the failing value is a redacted field"
-    return max(at_path, key=relevance).message
+    errors: Iterator[ValidationError] = every_error(errors=answer.iter_errors(instance=body))
+    at_path: Iterator[ValidationError] = (error for error in errors if error.json_path == json_path)
+    error: ValidationError | None = max(at_path, key=relevance, default=None)
+    return error.message if error else "the failing value is a redacted field"
 
 
-def every_error(*, errors: Iterable[ValidationError]) -> list[ValidationError]:
-    return [found for error in errors for found in (error, *every_error(errors=error.context or ()))]
+def every_error(*, errors: Iterable[ValidationError]) -> Iterator[ValidationError]:
+    for error in errors:
+        yield error
+        yield from every_error(errors=error.context or ())

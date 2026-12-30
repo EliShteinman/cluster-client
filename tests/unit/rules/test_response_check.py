@@ -163,6 +163,11 @@ def test_one_unknown_metric_in_every_database_is_named() -> None:
     assert "'new_metric' was unexpected" in real_rejection(body=body).reason
 
 
+def test_a_list_that_is_too_long_is_named() -> None:
+    databases: list[JsonValue] = [DATABASE] * 301
+    assert real_rejection(body=databases).rule == "maxItems"
+
+
 def test_a_rejection_does_not_show_the_other_fields() -> None:
     assert "TOPSECRET" not in real_rejection(body={**DATABASE, "crdt_sources": [PEER], "name": 5}).reason
 

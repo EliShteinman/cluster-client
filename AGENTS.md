@@ -52,7 +52,7 @@ visible call. Diagrams: `docs/diagrams/happy-path.drawio.png` (the call that wor
    - `required_json`: not JSON, or `NaN`/`Infinity` (`refuse_constant`) → rule `not_json`, field `$`;
    - `check_body`: the body must match one of `allowed_answers` (the objects of the schema's top `anyOf`, checked one by
      one: the errors of all of them together took hundreds of MB). If none, `closest_answer` picks the object with the
-     smallest wrong share of the body (`wrong_share`), and only its `best_match` is explained: `rule` = the keyword, `field` = its
+     smallest wrong share of the body, and only its `best_match` is explained: `rule` = the keyword, `field` = its
      `json_path`, `reason` from `redacted_explanation` (the same object on a copy without the redacted fields). The
      original message is logged at DEBUG;
    - a body too deep for Python (`RecursionError`) at either step → rule `too_deep`.
@@ -124,7 +124,7 @@ Diagram: `docs/diagrams/startup.drawio.png`.
    - helpers that run inside a recursion or a loop get no `@log_debug` when their one caller already logs the
      whole input and output (owner's decision 2026-11-17, measured: they repeated the body at every level, about 55
      times its size per request): `without_fields`,
-     `every_error` (under `redacted_explanation`), `closest_answer`, `wrong_share`, `share_of` (under `check_body`);
+     `every_error` (under `redacted_explanation`), `answers_of_type`, `refuses_type`, `closest_answer`, `share_of` (under `check_body`);
    - also not decorated: `lifespan` (logging does not exist yet when it starts), `ManagerLoginDocumentation`
      (a library class), `read_body` (async: the decorators are sync only; its result is logged as an argument of
      `target_request_from`), `app/logger/`, `app/config/` (the logger imports it), exception constructors, and tests.
@@ -274,7 +274,7 @@ Keep every one of these. Do not "fix" them without the owner.
   schemas go through `rules_of` there.
 - `tests/support/cluster_samples/`: 43 real Redis Enterprise answers, passwords replaced; `tests/unit/rules/test_samples.py`
   runs every one through the real files.
-- Layout: `tests/unit/` mirrors `app/`; one file per module or concept. 216 tests today.
+- Layout: `tests/unit/` mirrors `app/`; one file per module or concept. 217 tests today.
 - Run: `uv run pytest`.
 
 ## Diagrams and docs

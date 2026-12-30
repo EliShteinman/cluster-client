@@ -59,9 +59,11 @@ async def lifespan(
 ) -> AsyncGenerator[None]:
     configure_logging(settings=settings.log)
     start_telemetry(provider=tracer_provider)
-    rules: ResponseRules = load_rules(settings=settings.validation)
-    check_own_answers(rules=rules, schema_path=settings.validation.schema_path)
-    app.state.rules = rules
-    yield
-    stop_telemetry(provider=tracer_provider)
+    try:
+        rules: ResponseRules = load_rules(settings=settings.validation)
+        check_own_answers(rules=rules, schema_path=settings.validation.schema_path)
+        app.state.rules = rules
+        yield
+    finally:
+        stop_telemetry(provider=tracer_provider)
     reset_logging()

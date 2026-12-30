@@ -50,7 +50,7 @@ def refuse_constant(constant: str) -> JsonValue:
 @log_debug
 def check_body(*, body: JsonValue, rules: ResponseRules) -> None:
     error: ValidationError | None = best_match(errors=rules.schema_validator.iter_errors(instance=body))
-    if error is None:
+    if not error:
         return
     logging.getLogger(name=__name__).debug(msg=f"{error.json_path} breaks the schema: {error.message}")
     raise ResponseRejectedError(

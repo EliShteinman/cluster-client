@@ -44,11 +44,13 @@ def without_fields(*, body: JsonValue, field_paths: tuple[FieldPath, ...]) -> Js
 def delete_field(*, node: JsonValue, field_path: FieldPath) -> None:
     step: str = field_path[0]
     rest: FieldPath = field_path[1:]
-    if step == ALL_ITEMS and isinstance(node, list):
-        for item in node:
-            delete_field(node=item, field_path=rest)
-    elif isinstance(node, dict) and step in node:
-        if rest:
+    match node:
+        case list() if step == ALL_ITEMS:
+            for item in node:
+                delete_field(node=item, field_path=rest)
+        case dict() if step in node and rest:
             delete_field(node=node[step], field_path=rest)
-        else:
+        case dict() if step in node:
             del node[step]
+        case _:
+            pass

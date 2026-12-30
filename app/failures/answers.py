@@ -41,7 +41,7 @@ def failed_request_answer(
         level=logging.WARNING,
         limits=rules.error_limits,
     )
-    if target_response is None:
+    if not target_response:
         return answer
     target_status: dict[str, str] = {TARGET_STATUS_HEADER: str(target_response.status_code)}
     return answer.model_copy(update={"headers": {**answer.headers, **target_status}})
@@ -62,10 +62,10 @@ def failure_record(
         reason=failure.reason,
         method=request.method,
         url=request.url,
-        target_status_code=None if target_response is None else target_response.status_code,
-        target_response=None
-        if target_response is None
-        else redacted_content(content=target_response.content, redacted_fields=redacted_fields),
+        target_status_code=target_response.status_code if target_response else None,
+        target_response=redacted_content(content=target_response.content, redacted_fields=redacted_fields)
+        if target_response
+        else None,
     )
 
 

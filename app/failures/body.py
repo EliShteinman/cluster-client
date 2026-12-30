@@ -28,6 +28,6 @@ def reason_parts(*, text: str, limits: ErrorBodyLimits) -> list[str]:
 
 @log_debug
 def shortened_field(*, field: str | None, max_length: int) -> str | None:
-    if field is None or len(field) <= max_length:
-        return field
-    return CUT_FIELD_PREFIX + field[len(field) - max_length + len(CUT_FIELD_PREFIX) :]
+    if field and len(field) > max_length:
+        return CUT_FIELD_PREFIX + field[len(field) - max_length + len(CUT_FIELD_PREFIX) :]
+    return field

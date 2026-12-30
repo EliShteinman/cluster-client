@@ -11,17 +11,14 @@ class FrozenModel(BaseModel):
 
 
 class TargetRequest(FrozenModel):
-    model_config: ClassVar[ConfigDict] = ConfigDict(validate_by_name=True, validate_by_alias=True)
+    model_config: ClassVar[ConfigDict] = ConfigDict(
+        validate_by_name=True, validate_by_alias=True, use_attribute_docstrings=True
+    )
 
-    method: str = Field(
-        alias=METHOD_HEADER,
-        pattern=HTTP_NAME_PATTERN,
-        description="Any HTTP method; sent as requests sends it, in upper case",
-    )
-    url: HttpUrlText = Field(
-        alias=URL_HEADER,
-        description="An http or https URL of any length; sent as requests sends it, query included",
-    )
+    method: str = Field(alias=METHOD_HEADER, pattern=HTTP_NAME_PATTERN)
+    """Any HTTP method; sent as requests sends it, in upper case"""
+    url: HttpUrlText = Field(alias=URL_HEADER)
+    """An http or https URL of any length; sent as requests sends it, query included"""
     headers: dict[str, str] = Field(default_factory=dict, repr=False)
     body: bytes = Field(default=b"")
 
@@ -33,16 +30,16 @@ class Answer(FrozenModel):
 
 
 class FailureBody(FrozenModel):
-    error: str = Field(description="The configured error code, the same as the x-edge-error header")
-    rule: str | None = Field(
-        default=None, description="The JSON Schema keyword that failed, or the not-JSON rule; rejections only"
-    )
-    field: str | None = Field(
-        default=None, description="The failing field; a long path is cut from the start and begins with ..."
-    )
-    reason: list[str] = Field(
-        description="The whole explanation in parts that each fit the firewall; joined, they are the text"
-    )
+    model_config: ClassVar[ConfigDict] = ConfigDict(use_attribute_docstrings=True)
+
+    error: str
+    """The error code, the same as the x-edge-error header"""
+    rule: str | None = None
+    """The JSON Schema keyword that failed, or the not-JSON rule; rejections only"""
+    field: str | None = None
+    """The failing field; a long path is cut from the start and begins with ..."""
+    reason: list[str]
+    """The whole explanation in parts that each fit the firewall; joined, they are the text"""
 
 
 class FailureDetails(FrozenModel):

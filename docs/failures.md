@@ -7,8 +7,7 @@ cluster-client drops any `x-edge-*` header the target sends. So the manager can 
 
 ## Every failure
 
-Status codes, error codes and header names are the defaults. Each can be changed in `CLUSTER_CLIENT_FAILURES__*`
-(see [configuration.md](configuration.md)).
+Status codes, error codes and header names are fixed, in `app/consts.py`.
 
 | Status | `x-edge-error` | When | Reached the target? | Extra headers | What it means for the manager |
 |---|---|---|---|---|---|
@@ -20,7 +19,7 @@ Status codes, error codes and header names are the defaults. Each can be changed
 | 405 | `invalid_request` | Wrong method, e.g. `GET /`. | No | `allow: POST` | Use `POST /`. |
 | 502 | `connection_failed` | The call surely did not leave: connection refused, DNS failure, connect timeout (`connect_timeout_seconds`, 5). | No | | Safe to retry later. The target, or the way to it, is down. |
 | 504 | `timeout` | The call may have reached the target, but no full answer came: no answer within `timeout_seconds` (28) for the whole call, read timeout, connection cut, any TLS error. | Maybe | | The operation may have happened. Check the target's state before you repeat a change. |
-| 502 | `response_rejected` | The target answered, but its body would be blocked by the firewall: not JSON (also `NaN`, `Infinity`), nested too deeply to check, or breaks `response-schema.json`. | Yes, and it answered | `x-edge-target-status: <the target's status>` | The target did the work (if any). Its status is in `x-edge-target-status`; the body is held back. Read the failure file by trace id. If the answer is legitimate, the schema or the ignored fields must change. |
+| 502 | `response_rejected` | The target answered, but its body would be blocked by the firewall: not JSON (also `NaN`, `Infinity`), nested too deeply to check, or breaks `response-schema.json`. | Yes, and it answered | `x-edge-target-status: <the target's status>` | The target did the work (if any). Its status is in `x-edge-target-status`; the body is held back. Read the failure file by trace id. If the answer is legitimate, the schema must change. |
 | 500 | `internal_error` | Any other exception inside cluster-client. | Unknown | | A bug in cluster-client. Treat it like `timeout`. |
 
 Notes:
@@ -47,12 +46,13 @@ Every failure answer has `content-type: application/json` and this body:
 | `field` | The failing field as a path (`$`, `$.uid`, `$[3].name`). A path longer than the schema allows is cut from the start and begins with `...`. | `response_rejected` only |
 | `reason` | The explanation, in parts. Joined, the parts are the whole text. | Every failure |
 
-The body itself must pass the firewall, so its limits come from `response-schema.json` at startup:
+The body itself must pass the firewall, so its limits come from `definitions.relay_error` of
+`response-schema.json` at startup:
 
-- each part of `reason` is at most the `maxLength` of `$.reason[*]` (256 today);
-- `reason` has at most the `maxItems` of `$.reason` (256 today); when the text is longer, the last part says how many
+- each part of `reason` is at most the `maxLength` of `reason[*]` (256 today);
+- `reason` has at most the `maxItems` of `reason` (256 today); when the text is longer, the last part says how many
   characters were not sent (`{count} more characters were not sent`);
-- `field` is at most the `maxLength` of `$.field` (256 today), `...` included.
+- `field` is at most the `maxLength` of `field` (256 today), `...` included.
 
 The `reason` of each failure:
 
@@ -70,7 +70,7 @@ The `reason` of each failure:
 ### Passwords in a rejection
 
 When the body breaks the schema, `rule` and `field` come from the real failure. `reason` is built again from a copy of
-the body without the fields in `redacted-fields.json` (the passwords Redis returns in bdb and crdb answers):
+the body without the fields in `redacted-fields.json` (the passwords, private keys and tokens Redis returns):
 
 - if the copy fails at the same path, `reason` is that failure's message, without the passwords;
 - if not (for example, the failing value is itself a password), `reason` is

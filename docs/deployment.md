@@ -18,7 +18,7 @@ value, so `helm lint` and `helm install` fail early.
 | `containerPort` | `8000` | Also passed to the service as `CLUSTER_CLIENT_SERVER__PORT` |
 | `service.port` | `80` | |
 | `route.name`, `.host`, `.tls` | `cluster-client`, `""`, edge + Redirect | Host: `route.host`, else `<route.name>.<domain>` |
-| `files.schema`, `.ignoredFields`, `.redactedFields` | `/etc/cluster-client/<file>.json` | Where each runtime file is mounted |
+| `files.schema`, `.redactedFields` | `/etc/cluster-client/<file>.json` | Where each runtime file is mounted |
 | `logs.directory`, `.app`, `.failures` | `/app/logs`, `app.log`, `failures.log` | The log folder (shared with the collector) and the file names |
 | `logsSizeLimit` | `512Mi` | Size limit of the logs `emptyDir` |
 | `config` | log level INFO, console JSON, DEBUG file off, failure file on | `CLUSTER_CLIENT_*` variables (strings) → ConfigMap |
@@ -26,10 +26,9 @@ value, so `helm lint` and `helm install` fail early.
 | `collector.*` | off | The OpenTelemetry Collector sidecar, see below |
 | `resources` | requests 100m / 128Mi, limit 256Mi | |
 
-`config` and `secret` keys must match `CLUSTER_CLIENT_[A-Z0-9_]+`. Seven keys are refused there, because the image or
+`config` and `secret` keys must match `CLUSTER_CLIENT_[A-Z0-9_]+`. Six keys are refused there, because the image or
 the chart sets them and a value in `config` would be overwritten without a word (`env` wins over `envFrom`):
-`SERVER__HOST`, `SERVER__PORT`, `VALIDATION__SCHEMA_PATH`, `VALIDATION__IGNORED_FIELDS_PATH`,
-`VALIDATION__REDACTED_FIELDS_PATH`, `LOG__FILE__PATH`, `LOG__FAILURE_FILE__PATH` (all with the `CLUSTER_CLIENT_`
+`SERVER__HOST`, `SERVER__PORT`, `VALIDATION__SCHEMA_PATH`, `VALIDATION__REDACTED_FIELDS_PATH`, `LOG__FILE__PATH`, `LOG__FAILURE_FILE__PATH` (all with the `CLUSTER_CLIENT_`
 prefix). Every other setting is listed in [configuration.md](configuration.md); the service checks the values when it
 starts.
 
@@ -42,7 +41,7 @@ starts.
 | Route | `cluster-client` | The manager's address, TLS edge |
 | ConfigMap | `cluster-client` | `config`, as environment |
 | Secret | `cluster-client` | `secret`, as environment (only when `secret` is not empty) |
-| ConfigMap | `cluster-client-files` | The three runtime files from `helm/files/`, as they are; a missing one fails the render |
+| ConfigMap | `cluster-client-files` | The two runtime files from `helm/files/`, as they are; a missing one fails the render |
 | ConfigMap | `cluster-client-collector` | The collector's `config.yaml` (collector only) |
 | Secret | `cluster-client-collector` | The Elastic username and password (collector only) |
 
@@ -60,10 +59,10 @@ credentials).
 
 Environment, in this order (a later one wins):
 
-1. The image (`docker/Dockerfile`): `SERVER__HOST=0.0.0.0`, `SERVER__PORT=8000`, the three file paths under
+1. The image (`docker/Dockerfile`): `SERVER__HOST=0.0.0.0`, `SERVER__PORT=8000`, the two file paths under
    `/etc/cluster-client/`, the two log paths under `/app/logs/`.
 2. `envFrom`: the ConfigMap (`config`) and the Secret (`secret`).
-3. `env` set by the chart: `SERVER__PORT` from `containerPort`, the three file paths from `files.*`, the two log
+3. `env` set by the chart: `SERVER__PORT` from `containerPort`, the two file paths from `files.*`, the two log
    paths from `logs.*`.
 4. With the collector also: `LOG__LEVEL` from `collector.logLevel` (DEBUG), `LOG__FILE__ENABLED=true`,
    `LOG__FILE__FORMAT=json`, `TELEMETRY__EXPORT_ENABLED=true`, `TELEMETRY__OTLP_ENDPOINT=http://127.0.0.1:4318`.
@@ -72,14 +71,14 @@ Environment, in this order (a later one wins):
 
 | Volume | Source | Mounted in | Content |
 |---|---|---|---|
-| `files` | ConfigMap `cluster-client-files` | the service, read-only, one `subPath` per file at `files.schema`, `files.ignoredFields`, `files.redactedFields` | The three runtime files |
+| `files` | ConfigMap `cluster-client-files` | the service, read-only, one `subPath` per file at `files.schema`, `files.redactedFields` | The two runtime files |
 | `logs` | `emptyDir` (`logsSizeLimit`) | the service at `logs.directory`; the collector read-only | `app.log`, `failures.log`. Lost with the pod |
 | `collector` | ConfigMap `cluster-client-collector` | the collector at `/etc/otelcol` | `config.yaml` |
 | `collector-state` | `emptyDir` | the collector at `/var/lib/otelcol/file_storage` | How far `app.log` was read |
 
-## The three runtime files
+## The two runtime files
 
-`response-schema.json`, `ignored-fields.json` and `redacted-fields.json` live only in `helm/files/`. They are never
+`response-schema.json` and `redacted-fields.json` live only in `helm/files/`. They are never
 built into the image. The local run and the tests read the same files. To change one: edit it in `helm/files/` and
 run `helm upgrade`; the pod restarts with it. If a file is wrong, the pod does not start, and its log says which file
 and why.

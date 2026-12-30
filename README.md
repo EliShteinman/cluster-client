@@ -57,11 +57,7 @@ curl -i -X POST http://127.0.0.1:8000/ -u manager:local-password \
 ```
 
 The answer is the target's: `200`, its body, and a `traceresponse` header. Ask for `bad.json` instead and the answer
-is `502` with `x-edge-error: response_rejected`, because `"bad key"` breaks the firewall's schema:
-
-```json
-{"error":"response_rejected","rule":"additionalProperties","field":"$","reason":["'bad key' does not match any of the regexes: '^(?!acl$)[A-Za-z0-9_-]{1,64}$'"]}
-```
+is `502` with `x-edge-error: response_rejected`, because no object of the firewall's schema allows `"bad key"`.
 
 The live contract, with "Try it out", is at http://127.0.0.1:8000/docs (click **Authorize** and enter the same
 username and password).
@@ -105,22 +101,21 @@ example:
 
 ```bash
 CLUSTER_CLIENT_FORWARDING__TIMEOUT_SECONDS=20
-CLUSTER_CLIENT_FAILURES__REJECTED__STATUS_CODE=422
+CLUSTER_CLIENT_LOG__CONSOLE__FORMAT=json
 ```
 
 Only `CLUSTER_CLIENT_ACCESS__USERNAME` and `CLUSTER_CLIENT_ACCESS__PASSWORD` are required. The usual ones are in
 `.env.example`; every setting, with its default, is in [docs/configuration.md](docs/configuration.md).
 
-Three files are read at startup. Change them without touching the code or the image:
+Two files are read at startup. Change them without touching the code or the image:
 
 | File | Content |
 |---|---|
 | `helm/files/response-schema.json` | The firewall's JSON Schema. Every answer must match it |
-| `helm/files/ignored-fields.json` | Field paths removed from every answer before the check |
-| `helm/files/redacted-fields.json` | Field paths (passwords) left out of a rejection's explanation and of the failure file |
+| `helm/files/redacted-fields.json` | Field paths (passwords, private keys, tokens) left out of a rejection's explanation and of the failure file |
 
-A field path looks like `$.name` or `$[*].shards_placement` (`[*]`: every item of a list). Real Redis answers,
-passwords replaced, are in `tests/support/cluster_samples/`; a test runs every one of them through the three files.
+A field path looks like `$.name` or `$[*].authentication_redis_pass` (`[*]`: every item of a list). Real Redis answers,
+passwords replaced, are in `tests/support/cluster_samples/`; a test runs every one of them through both files.
 
 ## Logs and traces
 
@@ -169,7 +164,7 @@ docker run --rm -p 8000:8000 --read-only -v /app/logs -v "$PWD/helm/files:/etc/c
   -e CLUSTER_CLIENT_ACCESS__USERNAME=manager -e CLUSTER_CLIENT_ACCESS__PASSWORD=<password> cluster-client:0.1.0
 ```
 
-The image holds the code only. The three files are mounted at `/etc/cluster-client/`.
+The image holds the code only. The two files are mounted at `/etc/cluster-client/`.
 
 ## Deploy with Helm
 
@@ -189,6 +184,6 @@ oc get route cluster-client -o jsonpath='{.spec.host}'    # the manager's addres
 ```
 
 `helm lint` needs the two `secret` values too (any value). Never put the password in a file in git. To change one of
-the three files, edit it in `helm/files/` and run `helm upgrade` again; the pod restarts with it.
+the two files, edit it in `helm/files/` and run `helm upgrade` again; the pod restarts with it.
 
 Values, the pod, volumes, environment and the Elastic collector: [docs/deployment.md](docs/deployment.md).

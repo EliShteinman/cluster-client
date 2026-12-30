@@ -5,7 +5,7 @@ from app.errors import ResponseRejectedError
 from app.rules.field_paths import FieldPath
 from app.rules.response_check import check_body, check_response
 from app.rules.response_rules import ResponseRules
-from tests.support.rules import rules_of
+from tests.support.rules import RULES, rules_of
 
 DATABASE_RULES: ResponseRules = rules_of(schema={"properties": {"uid": {"type": "integer"}}})
 NESTED_LISTS_RULES: ResponseRules = rules_of(schema={"type": "array", "items": {"$ref": "#"}})
@@ -125,3 +125,35 @@ def test_unknown_secret_stays_in_the_reason() -> None:
     body: JsonValue = {"uid": 1, "name": "db", "new_pass": "TOPSECRET"}
 
     assert "TOPSECRET" in rejection(body=body).reason
+
+
+DATABASE: dict[str, JsonValue] = {"uid": 1, "name": "db", "port": 12000, "memory_size": 1048576}
+PEER: dict[str, JsonValue] = {"uid": 1, "uri": "redis://admin:TOPSECRET@peer:12000"}
+
+
+def real_rejection(*, body: JsonValue) -> ResponseRejectedError:
+    with pytest.raises(ResponseRejectedError) as raised:
+        check_body(body=body, rules=RULES)
+    return raised.value
+
+
+@pytest.mark.parametrize(
+    ("body", "field"),
+    [
+        ({**DATABASE, "name": 5}, "$.name"),
+        ([DATABASE, {**DATABASE, "port": "a"}], "$[1].port"),
+        ({**DATABASE, "unknown": 1}, "$"),
+    ],
+    ids=["database", "database list", "unknown field"],
+)
+def test_a_rejection_names_the_field_of_the_closest_answer(body: JsonValue, field: str) -> None:
+    assert real_rejection(body=body).field == field
+
+
+def test_a_rejection_does_not_show_the_other_fields() -> None:
+    assert "TOPSECRET" not in real_rejection(body={**DATABASE, "crdt_sources": [PEER], "name": 5}).reason
+
+
+def test_a_keyword_beside_the_any_of_is_checked_too() -> None:
+    schema: dict[str, JsonValue] = {"anyOf": [{"type": "object"}], "maxProperties": 1}
+    assert rejection(body={"a": 1, "b": 2}, schema=schema).rule == "maxProperties"

@@ -2,8 +2,10 @@
 import json
 import logging
 from collections.abc import Iterable
+from functools import partial
 
 from jsonschema.exceptions import ValidationError, best_match, relevance
+from jsonschema.protocols import Validator
 from pydantic import JsonValue
 
 from app.consts import NOT_JSON_RULE, TOO_DEEP_RULE
@@ -49,21 +51,39 @@ def refuse_constant(constant: str) -> JsonValue:
 
 @log_debug
 def check_body(*, body: JsonValue, rules: ResponseRules) -> None:
-    error: ValidationError | None = best_match(errors=rules.schema_validator.iter_errors(instance=body))
-    if not error:
+    if any(answer.is_valid(instance=body) for answer in rules.allowed_answers):
         return
+    answer: Validator = closest_answer(body=body, answers=rules.allowed_answers)
+    error: ValidationError = best_match(errors=answer.iter_errors(instance=body))
     logging.getLogger(name=__name__).debug(msg=f"{error.json_path} breaks the schema: {error.message}")
     raise ResponseRejectedError(
         rule=str(object=error.validator),
         field=error.json_path,
-        reason=redacted_explanation(body=body, json_path=error.json_path, rules=rules),
+        reason=redacted_explanation(
+            body=without_fields(body=body, field_paths=rules.redacted_fields),
+            json_path=error.json_path,
+            answer=answer,
+        ),
     )
 
 
 @log_debug
-def redacted_explanation(*, body: JsonValue, json_path: str, rules: ResponseRules) -> str:
-    redacted: JsonValue = without_fields(body=body, field_paths=rules.redacted_fields)
-    errors: list[ValidationError] = every_error(errors=rules.schema_validator.iter_errors(instance=redacted))
+def closest_answer(*, body: JsonValue, answers: tuple[Validator, ...]) -> Validator:
+    return min(answers, key=partial(distance, body))
+
+
+def distance(body: JsonValue, answer: Validator) -> tuple[bool, int]:
+    is_other_type: bool = False
+    text_length: int = 0
+    for error in answer.iter_errors(instance=body):
+        is_other_type |= error.validator == "type" and not error.path
+        text_length += len(error.message)
+    return is_other_type, text_length
+
+
+@log_debug
+def redacted_explanation(*, body: JsonValue, json_path: str, answer: Validator) -> str:
+    errors: list[ValidationError] = every_error(errors=answer.iter_errors(instance=body))
     at_path: list[ValidationError] = [error for error in errors if error.json_path == json_path]
     if not at_path:
         return "the failing value is a redacted field"

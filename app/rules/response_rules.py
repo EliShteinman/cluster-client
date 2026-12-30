@@ -1,3 +1,4 @@
+from functools import cached_property
 from pathlib import Path
 from typing import ClassVar
 
@@ -15,6 +16,7 @@ from app.rules.field_paths import FieldPath, load_field_paths
 type JsonObject = dict[str, JsonValue]
 
 JSON_OBJECT: TypeAdapter[JsonObject] = TypeAdapter(type=dict[str, JsonValue])
+NOT_CHECKING: frozenset[str] = frozenset({"$schema", "title", "definitions"})
 ERROR_BODY: tuple[str, ...] = ("definitions", "relay_error", "properties")
 
 
@@ -32,6 +34,20 @@ class ResponseRules(FrozenModel):
     schema_validator: Validator
     redacted_fields: tuple[FieldPath, ...]
     error_limits: ErrorBodyLimits
+
+    @cached_property
+    def allowed_answers(self) -> tuple[Validator, ...]:
+        match self.schema_validator.schema:
+            case {"anyOf": [*answers], **others} if NOT_CHECKING.issuperset(others):
+                return tuple(
+                    validator_with(validator=self.schema_validator, schema=answer) for answer in answers
+                )
+            case _:
+                return (self.schema_validator,)
+
+
+def validator_with(*, validator: Validator, schema: JsonObject) -> Validator:
+    return validator.evolve(schema=schema)  # pyright: ignore[reportUnknownMemberType]
 
 
 @log_debug

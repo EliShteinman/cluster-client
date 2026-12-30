@@ -153,6 +153,16 @@ def test_a_rejection_names_the_field_of_the_closest_answer(body: JsonValue, fiel
     assert real_rejection(body=body).field == field
 
 
+def test_one_unknown_metric_in_every_database_is_named() -> None:
+    metrics: JsonValue = {
+        "stime": "2026-01-01T00:00:00Z",
+        "etime": "2026-01-01T00:00:01Z",
+        "used_memory": 1.5,
+    }
+    body: JsonValue = {str(object=uid): {**metrics, "new_metric": 1.5} for uid in range(1, 201)}
+    assert "'new_metric' was unexpected" in real_rejection(body=body).reason
+
+
 def test_a_rejection_does_not_show_the_other_fields() -> None:
     assert "TOPSECRET" not in real_rejection(body={**DATABASE, "crdt_sources": [PEER], "name": 5}).reason
 

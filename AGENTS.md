@@ -247,7 +247,7 @@ Keep every one of these. Do not "fix" them without the owner.
 - **The rejection `reason`** (owner's decision 2026-11-13, because of DataPower's character limit): only the
   `redacted_fields` are removed, from a copy of the body; everything else, even an unknown password, goes out in full
   (information first). `rule` and `field` always come from the real failure; `reason` from the copy's failure at the
-  same path, else `redacted_reason`. The original message stays in the DEBUG log. `redacted_explanation` looks at every
+  same path, else a fixed text. The original message stays in the DEBUG log. `redacted_explanation` looks at every
   failure of the copy, `anyOf` context included. No generic fallback: no `except Exception` around building the
   explanation.
 - **The runtime files live only in `helm/files/`** (owner's decision 2026-11-15: never two copies). Helm reads only
@@ -274,7 +274,7 @@ Keep every one of these. Do not "fix" them without the owner.
   schemas go through `rules_of` there.
 - `tests/support/cluster_samples/`: 43 real Redis Enterprise answers, passwords replaced; `tests/unit/rules/test_samples.py`
   runs every one through the real files.
-- Layout: `tests/unit/` mirrors `app/`; one file per module or concept. 215 tests today.
+- Layout: `tests/unit/` mirrors `app/`; one file per module or concept. 216 tests today.
 - Run: `uv run pytest`.
 
 ## Diagrams and docs

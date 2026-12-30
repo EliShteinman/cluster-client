@@ -3,7 +3,6 @@ import json
 import logging
 from collections.abc import Iterable
 from functools import partial
-from itertools import islice
 from typing import Any
 
 from jsonschema.exceptions import ValidationError, best_match, relevance
@@ -17,7 +16,6 @@ from app.rules.redacted_fields import without_fields
 from app.rules.response_rules import ResponseRules
 
 ROOT: str = "$"
-MAX_COMPARED_ERRORS: int = 100
 
 
 @log_debug
@@ -75,7 +73,7 @@ def closest_answer(*, body: JsonValue, answers: tuple[Validator, ...]) -> Valida
 
 
 def wrong_share(body: JsonValue, answer: Validator) -> tuple[float, int]:
-    errors: list[ValidationError] = list(islice(answer.iter_errors(instance=body), MAX_COMPARED_ERRORS))
+    errors: list[ValidationError] = list(answer.iter_errors(instance=body))
     deepest: int = max(len(error.path) for error in errors)
     return sum(share_of(body=body, error=error) for error in errors), -deepest
 

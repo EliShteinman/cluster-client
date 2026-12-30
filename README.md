@@ -112,9 +112,9 @@ Two files are read at startup. Change them without touching the code or the imag
 | File | Content |
 |---|---|
 | `helm/files/response-schema.json` | The firewall's JSON Schema. Every answer must match it |
-| `helm/files/redacted-fields.json` | Field paths (passwords, private keys, tokens) left out of a rejection's explanation and of the failure file |
+| `helm/files/redacted-fields.json` | Names of secret fields (passwords, private keys, tokens), at any depth, left out of a rejection's explanation and of the failure file |
 
-A field path looks like `$.name` or `$[*].authentication_redis_pass` (`[*]`: every item of a list). Real Redis answers,
+Real Redis answers,
 passwords replaced, are in `tests/support/cluster_samples/`; a test runs every one of them through both files.
 
 ## Logs and traces

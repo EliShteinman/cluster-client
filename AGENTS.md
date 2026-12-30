@@ -52,7 +52,7 @@ visible call. Diagrams: `docs/diagrams/happy-path.drawio.png` (the call that wor
    - `required_json`: not JSON, or `NaN`/`Infinity` (`refuse_constant`) → rule `not_json`, field `$`;
    - `check_body`: the body must match one of `allowed_answers` (the objects of the schema's top `anyOf`, checked one by
      one: the errors of all of them together took hundreds of MB). If none, `closest_answer` picks the object with the
-     shortest errors, another JSON type last, and only its `best_match` is explained: `rule` = the keyword, `field` = its
+     smallest wrong share of the body (`wrong_share`), and only its `best_match` is explained: `rule` = the keyword, `field` = its
      `json_path`, `reason` from `redacted_explanation` (the same object on a copy without the redacted fields). The
      original message is logged at DEBUG;
    - a body too deep for Python (`RecursionError`) at either step → rule `too_deep`.
@@ -75,7 +75,7 @@ Diagram: `docs/diagrams/startup.drawio.png`.
 3. `serve` → `uvicorn.run` (`log_config=None`, no `server`/`date` headers).
 4. `lifespan`: `configure_logging`, `start_telemetry`, `load_rules` (`app/rules/response_rules.py`):
    - `load_schema`: a JSON object, valid for the draft it declares (`validator_for`, `check_schema`);
-   - `load_field_paths`: a JSON list of paths that match `FIELD_PATH_PATTERN`;
+   - `load_field_names`: a JSON list of field names;
    - `read_error_limits`: the limits of `field` and `reason` in `definitions.relay_error`, this service's own error body;
    - then `check_own_answers`: the largest error body the service can write passes the schema.
    Any failure is a `RuntimeFileError` and stops the start: a service that could write an error body the firewall
@@ -95,7 +95,7 @@ Diagram: `docs/diagrams/startup.drawio.png`.
 | `app/state.py` | The one place that reads `app.state`, typed |
 | `app/access.py` | The access check; not decorated, it holds the password |
 | `app/target_client.py` | The call to the target |
-| `app/rules/` | `response_rules.py` (load the two files), `response_check.py` (check an answer), `field_paths.py` (`$.a[*].b` paths) |
+| `app/rules/` | `response_rules.py` (load the two files), `response_check.py` (check an answer), `redacted_fields.py` (remove the named fields) |
 | `app/routes/` | `target_routes.py` (`POST /`), `read_request.py`, `target_openapi.py` (its `/docs`), `health_routes.py` |
 | `app/failures/` | `answers.py`, `body.py`, `exception_handlers.py`, `own_answers_check.py` |
 | `app/logger/` | `decorators.py` (`log_debug`, `log_info`; sync functions only), `setup.py`, `formatters.py`, `quiet.py` |
@@ -112,7 +112,7 @@ Diagram: `docs/diagrams/startup.drawio.png`.
 3. **Pydantic only** for data (no dataclasses). Models extend `FrozenModel`, config sections `BaseConfig`, the root
    `Settings` is the only `BaseSettings`.
 4. **Logging by decorator**: every function gets `@log_debug` (all arguments in, result or error out). Key steps
-   also get `@log_info(inputs=(...), outputs=(...))` (today: `load_schema`, `load_field_paths`, `read_error_limits`,
+   also get `@log_info(inputs=(...), outputs=(...))` (today: `load_schema`, `load_field_names`, `read_error_limits`,
    `check_own_answers`, `send_to_target`, `target_endpoint`). Write a log call by hand only when the message needs
    data from inside the function: the failure WARNING/ERROR of `logged_answer` and the DEBUG line
    of `check_body` with the original schema message. **Exceptions:**
@@ -123,8 +123,8 @@ Diagram: `docs/diagrams/startup.drawio.png`.
      `authorization` and the manager's access header (see the decisions);
    - helpers that run inside a recursion or a loop get no `@log_debug` when their one caller already logs the
      whole input and output (owner's decision 2026-11-17, measured: they repeated the body at every level, about 55
-     times its size per request): `delete_field` (under
-     `without_fields`), `every_error` (under `redacted_explanation`), `steps_of` (under `load_field_paths`);
+     times its size per request): `without_fields`,
+     `every_error` (under `redacted_explanation`), `closest_answer`, `wrong_share`, `share_of` (under `check_body`);
    - also not decorated: `lifespan` (logging does not exist yet when it starts), `ManagerLoginDocumentation`
      (a library class), `read_body` (async: the decorators are sync only; its result is logged as an argument of
      `target_request_from`), `app/logger/`, `app/config/` (the logger imports it), exception constructors, and tests.
@@ -187,8 +187,8 @@ Keep every one of these. Do not "fix" them without the owner.
 - **Response headers**: every target header is returned except `RECOMPUTED_RESPONSE_HEADERS` and any header that
   starts with `x-edge-`: `x-edge-error` means "cluster-client wrote this", so a target can never fake it. uvicorn's own
   `date` and `server` headers are off.
-- **Field paths** use the format of a rejection's `field`: `$.a.b`, `[*]` for every list item. Indexes like `[0]` and
-  paths ending in `[*]` are refused at startup.
+- **Redacted fields are names, not paths** (2026-12-30): a name in `redacted-fields.json` is removed at every depth. Paths
+  needed about 60 lines and could not name a field under a map, such as `force_removed_instances.<site>`.
 - **Failure file** (`logs/failures.log`, logger `cluster_client.failures`): one JSON line per failure with the whole
   error, the target's body without the redacted fields. A target body that cannot be decoded is written as it is
   (information before security, owner's decision 2026-11-17). DEBUG logs everything, on purpose.
@@ -274,7 +274,7 @@ Keep every one of these. Do not "fix" them without the owner.
   schemas go through `rules_of` there.
 - `tests/support/cluster_samples/`: 43 real Redis Enterprise answers, passwords replaced; `tests/unit/rules/test_samples.py`
   runs every one through the real files.
-- Layout: `tests/unit/` mirrors `app/`; one file per module or concept. 218 tests today.
+- Layout: `tests/unit/` mirrors `app/`; one file per module or concept. 215 tests today.
 - Run: `uv run pytest`.
 
 ## Diagrams and docs

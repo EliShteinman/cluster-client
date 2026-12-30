@@ -49,7 +49,7 @@
             <mxGeometry height="53" width="53" x="956" y="944" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="load_field_paths(redacted-fields.json)&#10;a JSON list of paths like $.a[*].b; no indexes like [0]; a path names a field, not a list" mermaidId="n:fields" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;" mermaidBaseValue="load_field_paths(ignored-fields.json), load_field_paths(redacted-fields.json)&#10;a JSON list of paths like $.a[*].b; no indexes like [0]; a path names a field, not a list" id="11">
+        <UserObject label="load_field_names(redacted-fields.json)&#10;a JSON list of field names, removed at every depth" mermaidId="n:fields" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;" mermaidBaseValue="load_field_names(ignored-fields.json), load_field_names(redacted-fields.json)&#10;a JSON list of field names, removed at every depth" id="11">
           <mxCell parent="1" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;" vertex="1">
             <mxGeometry height="73" width="665" x="833" y="1065" as="geometry" />
           </mxCell>

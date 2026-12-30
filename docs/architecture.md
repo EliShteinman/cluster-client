@@ -80,7 +80,7 @@ when:
 
 - a setting is missing or wrong (no username or password, a misspelled field, a wrong value);
 - `response-schema.json` is not a valid JSON Schema for the draft it declares (draft-04 today);
-- `redacted-fields.json` is not a JSON list of field paths;
+- `redacted-fields.json` is not a JSON list of field names;
 - the schema has no `definitions.relay_error` (this service's own error body) with a `maxLength` for `field` and for
   each item of `reason`, and a `maxItems` for `reason`;
 - an error body the service could write would break the schema.

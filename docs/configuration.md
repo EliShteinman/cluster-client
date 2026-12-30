@@ -44,10 +44,9 @@ The names below leave out the `CLUSTER_CLIENT_` prefix.
 | Field | Default | Meaning |
 |---|---|---|
 | `SCHEMA_PATH` | `helm/files/response-schema.json` | The firewall's JSON Schema. In the image: `/etc/cluster-client/response-schema.json` |
-| `REDACTED_FIELDS_PATH` | `helm/files/redacted-fields.json` | Field paths left out of a rejection's `reason` and of the failure file |
+| `REDACTED_FIELDS_PATH` | `helm/files/redacted-fields.json` | Names of fields left out of a rejection's `reason` and of the failure file |
 
-The two files are read once, at startup. A field path looks like `$.a.b` or `$[*].a` (`[*]` is every item of a
-list). An index like `[0]`, or a path that ends in `[*]`, stops the start.
+The two files are read once, at startup. A name in `redacted-fields.json` is removed at every depth.
 
 ### `FORWARDING__*` (`app/config/settings.py`)
 

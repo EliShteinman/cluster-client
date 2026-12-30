@@ -11,7 +11,8 @@ def test_a_connect_timeout_not_shorter_than_the_total_is_refused(connect_timeout
 
 
 @pytest.mark.parametrize(
-    "url", ["collector", "ftp://collector", "http://collector:99999", "http://collector/"]
+    "url",
+    ["collector", "ftp://collector", "http://collector:99999", "http:collector:4318", "http://a/"],
 )
 def test_an_otlp_endpoint_the_exporter_cannot_use_is_refused(url: str) -> None:
     with pytest.raises(ValidationError):

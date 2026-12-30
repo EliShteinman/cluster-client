@@ -40,3 +40,7 @@ def test_every_documented_failure_carries_the_exposed_headers_header() -> None:
         "access-control-expose-headers" in cast(typ=dict[str, object], val=failure["headers"])
         for failure in failure_responses().values()
     )
+
+
+def test_every_request_header_carries_its_whole_schema() -> None:
+    assert "$ref" not in str(REQUEST_DOCUMENTATION["parameters"])

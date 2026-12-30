@@ -3611,16 +3611,8 @@
      "maximum": 9223372036854775807
     },
     "detailed_status": {
-     "enum": [
-      "ok",
-      "importing",
-      "timeout",
-      "loading",
-      "busy",
-      "down",
-      "trimming",
-      "unknown"
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "loading": {
      "$ref": "#/definitions/shard__loading"
@@ -26111,7 +26103,8 @@
     },
     "status": {
      "type": "string",
-     "maxLength": 256
+     "maxLength": 65536,
+     "pattern": "^[\\t\\n\\r\\x20-\\x7E\\u00A0-\\uFFFF]*$"
     }
    },
    "additionalProperties": false
@@ -26134,6 +26127,11 @@
       "$ref": "#/definitions/resp_get_v1_crdbs_guid_health_report__entries____list___item__configurations_item"
      },
      "maxItems": 100000
+    },
+    "connection_error": {
+     "type": "string",
+     "maxLength": 65536,
+     "pattern": "^[\\t\\n\\r\\x20-\\x7E\\u00A0-\\uFFFF]*$"
     },
     "connections": {
      "type": "array",

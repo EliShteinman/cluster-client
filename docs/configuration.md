@@ -75,4 +75,4 @@ The DEBUG file holds everything, the target's password included, on purpose. To 
 | Field | Default | Meaning |
 |---|---|---|
 | `EXPORT_ENABLED` | `false` | Send spans over OTLP/HTTP |
-| `OTLP_ENDPOINT` | `http://localhost:4318` | No trailing `/` |
+| `OTLP_ENDPOINT` | `http://localhost:4318` | An http or https URL, no query, no trailing `/`; `/v1/traces` is added |

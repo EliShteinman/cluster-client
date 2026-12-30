@@ -78,13 +78,14 @@ Diagram: `docs/diagrams/startup.drawio.png`.
    - then `check_own_answers`: the largest error body the service can write passes the schema.
    Any failure is a `RuntimeFileError` and stops the start: a service that could write an error body the firewall
    blocks must not run. Today the limits are 256 (field), 256 (part), 256 (parts).
-5. Shutdown: `stop_telemetry`, `reset_logging`.
+5. Shutdown: `stop_telemetry` (also when the start failed), `reset_logging`.
 
 ## File map
 
 | File | Contents |
 |---|---|
-| `app/consts.py` | The fixed contract: header names and prefixes, refused and recomputed headers, `FailureCode`, `STATUS_OF_FAILURE`, rule names, `QUIET_PATHS`, logger name |
+| `app/consts.py` | The fixed contract: header names and prefixes, refused and recomputed headers, `FailureCode`, `STATUS_OF_FAILURE`, rule names, health paths, `QUIET_PATHS`, logger name |
+| `app/http_url.py` | `HttpUrlText` (the target URL) and `BaseUrlText` (the OTLP endpoint): one URL check |
 | `app/config/` | What differs between environments: `settings.py` (`Settings`, `NoEnvFileSettings` and every section but logging), `logging.py`, `base.py` (`BaseConfig`) |
 | `app/errors.py` | Every exception; a `RequestFailedError` subclass holds its `FailureCode` |
 | `app/models.py` | `TargetRequest`, `Answer`, `FailureBody` (what is sent), `FailureDetails` → `FailureRecord` (what is logged), `HealthStatus` |
@@ -114,7 +115,7 @@ Diagram: `docs/diagrams/startup.drawio.png`.
    data from inside the function: the failure WARNING/ERROR of `logged_answer` and the DEBUG line
    of `check_body` with the original schema message. **Exceptions:**
    - functions whose arguments or result hold a password get no `@log_debug`: `check_access` (it receives only the
-     access header value), `expected_credentials`, `call_target`, and `send_to_target` (it keeps its `@log_info` of
+     access header value), `expected_credentials`, `call_target`, `response_in_time`, and `send_to_target` (it keeps its `@log_info` of
      method, URL and status). `TargetRequest.headers` has `repr=False`, so a `TargetRequest` passed on never logs
      them. `target_request_from` stays decorated on purpose: its arguments are the one DEBUG line with the target's
      `authorization` and the manager's access header (see the decisions);
@@ -130,10 +131,12 @@ Diagram: `docs/diagrams/startup.drawio.png`.
    configurable. A name or a value with one user sits at the top of that file.
 6. **Empty `__init__.py`.** Every package has one and it stays empty. Every import names the module that defines
    the name; no re-exports, no `__all__`.
-7. **Simplicity over patterns.** Functions, not classes, unless a library requires a class. No speculative
+7. **Readable conditions**, as in redis-enterprise-services: `if x`, never `x is None`; `operator.is_not_none(x)` only
+   where 0 or empty differs from None. The value comes first: `x.y if x else None`. Split a function near 20 lines.
+8. **Simplicity over patterns.** Functions, not classes, unless a library requires a class. No speculative
    extension points, no protocols or interfaces with one implementation, no extra layers. One small file per
    concept; inherit where models share fields.
-8. **Tools must pass**: `uv run ruff check .` and `uv run ruff format .` (line length 110),
+9. **Tools must pass**: `uv run ruff check .` and `uv run ruff format .` (line length 110),
    `uv run basedpyright` (strict, on `app`, `tests`, `docker`, `run_local.py`), `uv run lint-imports` (layers in
    `pyproject.toml`: `app`, and inside it `app.rules` and `app.config`; a new module needs a layer), `uv run pytest`. Pre-commit runs the first four.
 
@@ -200,7 +203,8 @@ Keep every one of these. Do not "fix" them without the owner.
   worker thread inside a copy of the request's context, so its span keeps the manager's trace. OTLP export is off by
   default.
 - **Logs and traces to Elastic** (owner's decision 2026-11-15): the service never talks to Elastic. Helm
-  `collector.enabled` adds an OpenTelemetry Collector sidecar: the service writes every line at `collector.logLevel`
+  `collector.enabled` adds an OpenTelemetry Collector as a native sidecar (an init container with
+  `restartPolicy: Always`, so it stops after the service and sends its last lines): the service writes every line at `collector.logLevel`
   (default DEBUG, passwords included) as JSON to `app.log` (shared `emptyDir`) and sends spans to `127.0.0.1:4318`; the
   collector sends both to Elasticsearch with its own username and password, into `logs-cluster_client.otel-default`
   and `traces-cluster_client.otel-default` (the same in every network). Logs never leave through the service's OTLP
@@ -268,7 +272,7 @@ Keep every one of these. Do not "fix" them without the owner.
   schemas go through `rules_of` there.
 - `tests/support/cluster_samples/`: 43 real Redis Enterprise answers, passwords replaced; `tests/unit/rules/test_samples.py`
   runs every one through the real files.
-- Layout: `tests/unit/` mirrors `app/`; one file per module or concept. 203 tests today.
+- Layout: `tests/unit/` mirrors `app/`; one file per module or concept. 208 tests today.
 - Run: `uv run pytest`.
 
 ## Diagrams and docs

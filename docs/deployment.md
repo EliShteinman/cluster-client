@@ -14,16 +14,18 @@ value, so `helm lint` and `helm install` fail early.
 |---|---|---|
 | `domain` | `""` (required) | The network's domain. The suffix of the registry host and of the route host |
 | `replicaCount` | `1` | |
+| `terminationGracePeriodSeconds` | `45` | Time to stop: a running call may take 28 seconds, then the collector sends the last lines |
 | `image.registry`, `.repository`, `.tag`, `.pullPolicy` | `artifactory`, `cluster-client`, `""`, `IfNotPresent` | Image `<registry>.<domain>/<repository>:<tag>`; an empty tag is the chart's `appVersion` (`0.1.0`) |
 | `containerPort` | `8000` | Also passed to the service as `CLUSTER_CLIENT_SERVER__PORT` |
 | `service.port` | `80` | |
-| `route.name`, `.host`, `.tls` | `cluster-client`, `""`, edge + Redirect | Host: `route.host`, else `<route.name>.<domain>` |
+| `route.name`, `.host`, `.tls` | `cluster-client`, `""`, edge + Redirect | Only edge TLS: the pod serves plain HTTP. Host: `route.host`, else `<route.name>.<domain>` |
 | `files.schema`, `.redactedFields` | `/etc/cluster-client/<file>.json` | Where each runtime file is mounted |
 | `logs.directory`, `.app`, `.failures` | `/app/logs`, `app.log`, `failures.log` | The log folder (shared with the collector) and the file names |
 | `logsSizeLimit` | `512Mi` | Size limit of the logs `emptyDir` |
 | `config` | log level INFO, console JSON, DEBUG file off, failure file on | `CLUSTER_CLIENT_*` variables (strings) → ConfigMap |
 | `secret` | `{}` | `CLUSTER_CLIENT_*` variables → Secret. Must hold `CLUSTER_CLIENT_ACCESS__USERNAME` and `CLUSTER_CLIENT_ACCESS__PASSWORD`. Pass them with `--set`, never in a file in git |
 | `collector.*` | off | The OpenTelemetry Collector sidecar, see below |
+| `collector.stateSizeLimit` | `64Mi` | Size limit of the collector's state `emptyDir` |
 | `resources` | requests 100m / 128Mi, limit 256Mi | |
 
 `config` and `secret` keys must match `CLUSTER_CLIENT_[A-Z0-9_]+`. Six keys are refused there, because the image or
@@ -74,7 +76,7 @@ Environment, in this order (a later one wins):
 | `files` | ConfigMap `cluster-client-files` | the service, read-only, one `subPath` per file at `files.schema`, `files.redactedFields` | The two runtime files |
 | `logs` | `emptyDir` (`logsSizeLimit`) | the service at `logs.directory`; the collector read-only | `app.log`, `failures.log`. Lost with the pod |
 | `collector` | ConfigMap `cluster-client-collector` | the collector at `/etc/otelcol` | `config.yaml` |
-| `collector-state` | `emptyDir` | the collector at `/var/lib/otelcol/file_storage` | How far `app.log` was read |
+| `collector-state` | `emptyDir` (`collector.stateSizeLimit`) | the collector at `/var/lib/otelcol/file_storage` | How far `app.log` was read |
 
 ## The two runtime files
 
@@ -87,7 +89,9 @@ and why.
 
 The service never talks to Elastic. With `collector.enabled=true` the chart adds an OpenTelemetry Collector container
 (`otel/opentelemetry-collector-contrib`, `collector.image.tag` 0.164.0, pulled from the same registry:
-`<image.registry>.<domain>/<collector.image.repository>`):
+`<image.registry>.<domain>/<collector.image.repository>`). It is a native sidecar (an init container with
+`restartPolicy: Always`, Kubernetes 1.29 / OpenShift 4.16 and later): it starts before the service and stops after it, so
+the lines of the shutdown are sent too:
 
 - **logs**: the service writes every line at `collector.logLevel` (default DEBUG, passwords included) as JSON to
   `<logs.directory>/<logs.app>`. The collector's `file_log` receiver reads it from the start and remembers its

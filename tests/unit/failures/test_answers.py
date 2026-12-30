@@ -26,7 +26,7 @@ from app.failures.exception_handlers import (
     refused_request_response,
 )
 from app.models import Answer, FailureRecord
-from app.rules.field_paths import FieldPath
+from app.rules.redacted_fields import FieldNames
 from app.rules.response_check import check_body
 from app.rules.response_rules import ResponseRules
 from tests.support.access import ACCESS
@@ -40,7 +40,7 @@ REJECTION: ResponseRejectedError = ResponseRejectedError(
     field="$.uid", reason="'one' is not of type 'integer'"
 )
 TARGET_RESPONSE: Answer = Answer(status_code=200, content=b'{"uid": "one"}')
-REDACT_PASSWORD: tuple[FieldPath, ...] = (("password",),)
+REDACT_PASSWORD: FieldNames = frozenset({"password"})
 REQUEST: Request = Request(
     scope={
         "type": "http",
@@ -64,7 +64,7 @@ HEADER_ERRORS: list[dict[str, object]] = [
     {"type": "missing", "loc": ["x-edge-url"], "msg": LONG_TEXT} for _ in range(3)
 ]
 FIREWALL: Validator = RULES.schema_validator
-REDACT_ADMIN_PASSWORD: tuple[FieldPath, ...] = (("authentication_admin_pass",),)
+REDACT_ADMIN_PASSWORD: FieldNames = frozenset({"authentication_admin_pass"})
 BDB_WITH_PASSWORD: bytes = b'{"uid": 1, "name": "db", "authentication_admin_pass": "TOPSECRET"}'
 TOO_MANY_PROPERTIES: ResponseRules = rules_of(
     schema={"maxProperties": 1}, redacted_fields=REDACT_ADMIN_PASSWORD
@@ -134,6 +134,11 @@ def test_record_leaves_out_the_redacted_fields() -> None:
 def test_content_with_a_byte_order_mark_is_redacted_too() -> None:
     content: bytes = b'\xef\xbb\xbf{"api_key": "TOPSECRET"}'
     assert "TOPSECRET" not in redacted_content(content=content, redacted_fields=RULES.redacted_fields)
+
+
+def test_content_with_a_broken_byte_is_redacted_too() -> None:
+    content: bytes = b'{"password": "TOPSECRET", "name": "caf\xe9"}'
+    assert "TOPSECRET" not in redacted_content(content=content, redacted_fields=REDACT_PASSWORD)
 
 
 def test_content_that_is_not_json_is_kept_as_text() -> None:

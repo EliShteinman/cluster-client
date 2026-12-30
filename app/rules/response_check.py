@@ -3,6 +3,8 @@ import json
 import logging
 from collections.abc import Iterable
 from functools import partial
+from itertools import islice
+from typing import Any
 
 from jsonschema.exceptions import ValidationError, best_match, relevance
 from jsonschema.protocols import Validator
@@ -11,10 +13,11 @@ from pydantic import JsonValue
 from app.consts import NOT_JSON_RULE, TOO_DEEP_RULE
 from app.errors import NonStandardJsonError, ResponseRejectedError
 from app.logger.decorators import log_debug
-from app.rules.field_paths import without_fields
+from app.rules.redacted_fields import without_fields
 from app.rules.response_rules import ResponseRules
 
 ROOT: str = "$"
+MAX_COMPARED_ERRORS: int = 100
 
 
 @log_debug
@@ -60,25 +63,37 @@ def check_body(*, body: JsonValue, rules: ResponseRules) -> None:
         rule=str(object=error.validator),
         field=error.json_path,
         reason=redacted_explanation(
-            body=without_fields(body=body, field_paths=rules.redacted_fields),
+            body=without_fields(body=body, names=rules.redacted_fields),
             json_path=error.json_path,
             answer=answer,
         ),
     )
 
 
-@log_debug
 def closest_answer(*, body: JsonValue, answers: tuple[Validator, ...]) -> Validator:
-    return min(answers, key=partial(distance, body))
+    return min(answers, key=partial(wrong_share, body))
 
 
-def distance(body: JsonValue, answer: Validator) -> tuple[bool, int]:
-    is_other_type: bool = False
-    text_length: int = 0
-    for error in answer.iter_errors(instance=body):
-        is_other_type |= error.validator == "type" and not error.path
-        text_length += len(error.message)
-    return is_other_type, text_length
+def wrong_share(body: JsonValue, answer: Validator) -> tuple[float, int]:
+    errors: list[ValidationError] = list(islice(answer.iter_errors(instance=body), MAX_COMPARED_ERRORS))
+    deepest: int = max(len(error.path) for error in errors)
+    return sum(share_of(body=body, error=error) for error in errors), -deepest
+
+
+def share_of(*, body: JsonValue, error: ValidationError) -> float:
+    share: float = 1.0
+    node: Any = body
+    for step in error.path:
+        share /= len(node)
+        node = node[step]
+    match error.validator:
+        case "additionalProperties":
+            schema: Any = error.schema
+            return share * len(node.keys() - schema.get("properties", {}).keys()) / len(node)
+        case "required":
+            return share / (len(node) + 1)
+        case _:
+            return share
 
 
 @log_debug

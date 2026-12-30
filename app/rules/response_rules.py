@@ -11,7 +11,7 @@ from app.config.settings import ValidationSettings
 from app.errors import RuntimeFileError
 from app.logger.decorators import log_debug, log_info
 from app.models import FrozenModel
-from app.rules.field_paths import FieldPath, load_field_paths
+from app.rules.redacted_fields import FieldNames, load_field_names
 
 type JsonObject = dict[str, JsonValue]
 
@@ -32,7 +32,7 @@ class ResponseRules(FrozenModel):
     model_config: ClassVar[ConfigDict] = ConfigDict(arbitrary_types_allowed=True)
 
     schema_validator: Validator
-    redacted_fields: tuple[FieldPath, ...]
+    redacted_fields: FieldNames
     error_limits: ErrorBodyLimits
 
     @cached_property
@@ -55,7 +55,7 @@ def load_rules(*, settings: ValidationSettings) -> ResponseRules:
     schema: JsonObject = load_schema(path=settings.schema_path)
     return ResponseRules(
         schema_validator=validator_for(schema=schema)(schema=schema),
-        redacted_fields=load_field_paths(path=settings.redacted_fields_path),
+        redacted_fields=load_field_names(path=settings.redacted_fields_path),
         error_limits=read_error_limits(schema=schema, path=settings.schema_path),
     )
 

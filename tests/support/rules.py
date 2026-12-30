@@ -5,7 +5,7 @@ from jsonschema.validators import validator_for
 from pydantic import JsonValue
 
 from app.config.settings import ValidationSettings
-from app.rules.field_paths import FieldPath
+from app.rules.redacted_fields import FieldNames
 from app.rules.response_rules import ResponseRules, load_rules
 
 FILES: Path = Path(__file__).parents[2] / "helm" / "files"
@@ -18,7 +18,7 @@ RULES: ResponseRules = load_rules(
 )
 
 
-def rules_of(*, schema: dict[str, JsonValue], redacted_fields: tuple[FieldPath, ...] = ()) -> ResponseRules:
+def rules_of(*, schema: dict[str, JsonValue], redacted_fields: FieldNames = frozenset()) -> ResponseRules:
     declared: dict[str, JsonValue] = {"$schema": DRAFT_04, **schema}
     validator: Validator = validator_for(schema=declared)(schema=declared)
     return ResponseRules(

@@ -85,7 +85,7 @@ exhaustive = true
 layers = [
     "response_check",
     "response_rules",
-    "field_paths",
+    "redacted_fields",
 ]
 
 [[tool.importlinter.contracts]]

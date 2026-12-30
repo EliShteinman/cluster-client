@@ -15,9 +15,11 @@ from app.errors import RequestFailedError
 from app.failures.body import failure_body
 from app.logger.decorators import log_debug
 from app.models import Answer, FailureDetails, FailureRecord, TargetRequest
-from app.rules.field_paths import FieldPath, without_fields
+from app.rules.redacted_fields import FieldNames, without_fields
 from app.rules.response_check import read_json
 from app.rules.response_rules import ErrorBodyLimits, ResponseRules
+
+BODY_ENCODING: str = "utf-8-sig"
 
 
 @log_debug
@@ -53,7 +55,7 @@ def failure_record(
     request: TargetRequest,
     failure: RequestFailedError,
     target_response: Answer | None,
-    redacted_fields: tuple[FieldPath, ...],
+    redacted_fields: FieldNames,
 ) -> FailureRecord:
     return FailureRecord(
         error=failure.code,
@@ -70,11 +72,11 @@ def failure_record(
 
 
 @log_debug
-def redacted_content(*, content: bytes, redacted_fields: tuple[FieldPath, ...]) -> str:
-    text: str = content.decode(encoding=TEXT_ENCODING, errors="replace")
+def redacted_content(*, content: bytes, redacted_fields: FieldNames) -> str:
+    text: str = content.decode(encoding=BODY_ENCODING, errors="replace")
     try:
-        body: JsonValue = read_json(content=content)
-        redacted: JsonValue = without_fields(body=body, field_paths=redacted_fields)
+        body: JsonValue = read_json(content=text)
+        redacted: JsonValue = without_fields(body=body, names=redacted_fields)
         return text if redacted == body else json.dumps(obj=redacted, ensure_ascii=False)
     except ValueError, RecursionError:
         return text

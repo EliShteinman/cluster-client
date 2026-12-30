@@ -2,7 +2,7 @@ import pytest
 from pydantic import JsonValue
 
 from app.errors import ResponseRejectedError
-from app.rules.field_paths import FieldPath
+from app.rules.redacted_fields import FieldNames
 from app.rules.response_check import check_body, check_response
 from app.rules.response_rules import ResponseRules
 from tests.support.rules import RULES, rules_of
@@ -43,7 +43,7 @@ def test_an_answer_nested_too_deeply_is_rejected(content: bytes) -> None:
 
 
 REDACTED_FIELD: str = "authentication_admin_pass"
-REDACT_FIELD: tuple[FieldPath, ...] = ((REDACTED_FIELD,),)
+REDACT_FIELD: FieldNames = frozenset({REDACTED_FIELD})
 REDACTED_REASON: str = "the failing value is a redacted field"
 FIELD_SCHEMA: dict[str, JsonValue] = {
     "type": "object",
@@ -72,7 +72,7 @@ def rejection(
     *,
     body: JsonValue,
     schema: dict[str, JsonValue] = FIELD_SCHEMA,
-    redacted_fields: tuple[FieldPath, ...] = REDACT_FIELD,
+    redacted_fields: FieldNames = REDACT_FIELD,
 ) -> ResponseRejectedError:
     with pytest.raises(ResponseRejectedError) as raised:
         check_body(body=body, rules=rules_of(schema=schema, redacted_fields=redacted_fields))
@@ -108,7 +108,7 @@ def test_rule_is_the_failure_that_blocked_the_answer() -> None:
 def test_any_of_failure_is_explained_from_the_redacted_copy() -> None:
     body: JsonValue = {"config": {"name": "db", REDACTED_FIELD: "x", "bad key": 1}}
 
-    redacted_fields: tuple[FieldPath, ...] = (("config", REDACTED_FIELD),)
+    redacted_fields: FieldNames = frozenset({REDACTED_FIELD})
 
     assert (
         "bad key" in rejection(body=body, schema=NESTED_ANY_OF_SCHEMA, redacted_fields=redacted_fields).reason
@@ -143,8 +143,11 @@ def real_rejection(*, body: JsonValue) -> ResponseRejectedError:
         ({**DATABASE, "name": 5}, "$.name"),
         ([DATABASE, {**DATABASE, "port": "a"}], "$[1].port"),
         ({**DATABASE, "unknown": 1}, "$"),
+        ({"crdbs": [{"guid": "a", "name": "db", "unknown": 1}]}, "$.crdbs[0]"),
+        ({"uid": 1, "name": "a" * 70_000, "management": "none"}, "$.name"),
+        ({"error_code": "busy", "description": 5}, "$.description"),
     ],
-    ids=["database", "database list", "unknown field"],
+    ids=["database", "database list", "unknown field", "unknown field inside", "long value", "error"],
 )
 def test_a_rejection_names_the_field_of_the_closest_answer(body: JsonValue, field: str) -> None:
     assert real_rejection(body=body).field == field

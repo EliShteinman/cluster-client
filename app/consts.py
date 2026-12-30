@@ -44,7 +44,11 @@ NOT_JSON_RULE: str = "not_json"
 TOO_DEEP_RULE: str = "too_deep"
 
 FAILURE_LOGGER: str = "cluster_client.failures"
-QUIET_PATHS: frozenset[str] = frozenset({"/health/live", "/health/ready"})
+LIVE_PATH: str = "/health/live"
+READY_PATH: str = "/health/ready"
+QUIET_PATHS: frozenset[str] = frozenset({LIVE_PATH, READY_PATH})
+
+OTLP_TRACES_PATH: str = "/v1/traces"
 
 
 class FailureCode(StrEnum):

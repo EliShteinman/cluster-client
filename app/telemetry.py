@@ -12,7 +12,7 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
 from app.config.settings import TelemetrySettings
-from app.consts import DISTRIBUTION_NAME
+from app.consts import DISTRIBUTION_NAME, OTLP_TRACES_PATH
 from app.logger.decorators import log_debug
 
 
@@ -22,7 +22,7 @@ def build_tracer_provider(*, settings: TelemetrySettings) -> TracerProvider:
         resource=Resource.create(attributes={SERVICE_NAME: DISTRIBUTION_NAME})
     )
     if settings.export_enabled:
-        exporter: OTLPSpanExporter = OTLPSpanExporter(endpoint=f"{settings.otlp_endpoint}/v1/traces")
+        exporter: OTLPSpanExporter = OTLPSpanExporter(endpoint=settings.otlp_endpoint + OTLP_TRACES_PATH)
         provider.add_span_processor(span_processor=BatchSpanProcessor(span_exporter=exporter))
     return provider
 

@@ -26,7 +26,7 @@ value, so `helm lint` and `helm install` fail early.
 | `secret` | `{}` | `CLUSTER_CLIENT_*` variables → Secret. Must hold `CLUSTER_CLIENT_ACCESS__USERNAME` and `CLUSTER_CLIENT_ACCESS__PASSWORD`. Pass them with `--set`, never in a file in git |
 | `collector.*` | off | The OpenTelemetry Collector sidecar, see below |
 | `collector.stateSizeLimit` | `64Mi` | Size limit of the collector's state `emptyDir` |
-| `resources` | requests 100m / 128Mi, limit 256Mi | |
+| `resources` | requests 100m / 128Mi, limit 512Mi | At DEBUG (the default with the collector) a rejected 4.7 MB answer took 443 MiB |
 
 `config` and `secret` keys must match `CLUSTER_CLIENT_[A-Z0-9_]+`. Six keys are refused there, because the image or
 the chart sets them and a value in `config` would be overwritten without a word (`env` wins over `envFrom`):

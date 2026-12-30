@@ -1,0 +1,95 @@
+{
+  "body": [
+    {
+      "bdb_uid": "776",
+      "memory_util": 59.501068115234,
+      "originator_uid": "0",
+      "originator_username": "system",
+      "severity": "WARNING",
+      "state": true,
+      "threshold": "1",
+      "time": "2026-12-30T15:55:40Z",
+      "type": "bdb_size"
+    },
+    {
+      "bdb_uid": "776",
+      "originator_uid": "0",
+      "originator_username": "system",
+      "severity": "WARNING",
+      "state": true,
+      "threshold": "1000000",
+      "time": "2026-12-30T15:55:40Z",
+      "total_req": 0,
+      "type": "bdb_low_throughput"
+    },
+    {
+      "bdb_uid": "774",
+      "destination": {
+        "path": "/var/opt/redislabs/tmp",
+        "type": "mount_point"
+      },
+      "originator_uid": "0",
+      "originator_username": "system",
+      "severity": "INFO",
+      "time": "2026-12-30T15:54:07Z",
+      "type": "bdb_export_succeeded"
+    },
+    {
+      "bdb_uid": "774",
+      "destination": {
+        "path": "/var/opt/redislabs/tmp",
+        "type": "mount_point"
+      },
+      "originator_uid": "0",
+      "originator_username": "system",
+      "severity": "INFO",
+      "time": "2026-12-30T15:54:01Z",
+      "type": "bdb_export_started"
+    },
+    {
+      "bdb_uid": 774,
+      "originator_email": "admin@redis.local",
+      "originator_uid": "1",
+      "originator_username": "Administrator",
+      "severity": "INFO",
+      "time": "2026-12-30T15:54:01Z",
+      "type": "bdb_export_request"
+    },
+    {
+      "bdb_uid": "774",
+      "originator_uid": "0",
+      "originator_username": "system",
+      "severity": "WARNING",
+      "state": true,
+      "threshold": "1000000",
+      "time": "2026-12-30T15:52:00Z",
+      "total_req": 0,
+      "type": "bdb_low_throughput"
+    },
+    {
+      "bdb_uid": "774",
+      "memory_util": 1.9897613525391,
+      "originator_uid": "0",
+      "originator_username": "system",
+      "severity": "WARNING",
+      "state": true,
+      "threshold": "1",
+      "time": "2026-12-30T15:51:40Z",
+      "type": "bdb_size"
+    },
+    {
+      "global_threshold": "1",
+      "net_used": 326144,
+      "node_uid": "1",
+      "originator_uid": "0",
+      "originator_username": "system",
+      "severity": "WARNING",
+      "state": true,
+      "time": "2026-12-30T15:51:40Z",
+      "type": "node_net_throughput"
+    }
+  ],
+  "method": "GET",
+  "path": "/v1/logs",
+  "status": 200
+}

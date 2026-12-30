@@ -274,7 +274,7 @@ Keep every one of these. Do not "fix" them without the owner.
   schemas go through `rules_of` there.
 - `tests/support/cluster_samples/`: 43 real Redis Enterprise answers, passwords replaced; `tests/unit/rules/test_samples.py`
   runs every one through the real files.
-- Layout: `tests/unit/` mirrors `app/`; one file per module or concept. 217 tests today.
+- Layout: `tests/unit/` mirrors `app/`; one file per module or concept. 220 tests today.
 - Run: `uv run pytest`.
 
 ## Diagrams and docs

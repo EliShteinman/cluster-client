@@ -472,6 +472,210 @@
   }
  ],
  "definitions": {
+  "alert_change_value__top_processes_item": {
+   "type": "object",
+   "properties": {
+    "cpu_usage": {
+     "type": "number",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "name": {
+     "type": "string",
+     "maxLength": 256
+    }
+   },
+   "additionalProperties": false
+  },
+  "alert_change_value": {
+   "type": "object",
+   "properties": {
+    "action": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "bdbs_committed_flash": {
+     "type": "integer",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "bdbs_committed_ram": {
+     "type": "integer",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "certs_about_to_expire": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "maxLength": 256
+     },
+     "maxItems": 100000
+    },
+    "check_name": {
+     "type": [
+      "null",
+      "string"
+     ],
+     "maxLength": 256
+    },
+    "checks_error": {
+     "type": [
+      "null",
+      "string"
+     ],
+     "maxLength": 256
+    },
+    "checks_time": {
+     "type": "integer",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "cpu_util": {
+     "type": "number",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "dead_nodes": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "maxLength": 3
+     },
+     "maxItems": 100000
+    },
+    "disk": {
+     "type": "integer",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "duration": {
+     "type": "integer",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "free": {
+     "type": "integer",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "global_threshold": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "internal_bdb": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "max_users_limit": {
+     "type": "integer",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "memory_util": {
+     "type": "number",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "missing": {
+     "type": "integer",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "needed": {
+     "type": "integer",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "net_used": {
+     "type": "number",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "node_count": {
+     "type": "integer",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "resync_type": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "state": {
+     "type": "boolean"
+    },
+    "storage_util": {
+     "type": "number",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "top_processes": {
+     "type": "array",
+     "maxItems": 1000,
+     "items": {
+      "$ref": "#/definitions/alert_change_value__top_processes_item"
+     }
+    },
+    "total_req": {
+     "type": "number",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "url": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "used": {
+     "type": "integer",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "used_memory": {
+     "type": "integer",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "users_count": {
+     "type": "integer",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    }
+   },
+   "additionalProperties": false
+  },
+  "resp_get_v1_logs__entries____list___item__req__max_redis_servers": {
+   "type": "object",
+   "properties": {
+    "new_val": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "old_val": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    }
+   },
+   "additionalProperties": false
+  },
   "bdb__acl_item": {
    "type": "object",
    "properties": {
@@ -2091,12 +2295,8 @@
      "type": "boolean"
     },
     "backup_failure_reason": {
-     "enum": [
-      "no-permission",
-      "wrong-file-path",
-      "general-error",
-      ""
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "backup_history": {
      "type": "integer",
@@ -2417,12 +2617,8 @@
      ]
     },
     "export_failure_reason": {
-     "enum": [
-      "no-permission",
-      "wrong-file-path",
-      "general-error",
-      ""
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "export_progress": {
      "type": "number",
@@ -2497,17 +2693,8 @@
      "type": "boolean"
     },
     "import_failure_reason": {
-     "enum": [
-      "download-error",
-      "file-corrupted",
-      "general-error",
-      "file-larger-than-mem-limit:<n bytes of expected dataset>:<n bytes configured bdb limit>",
-      "key-too-long",
-      "invalid-bulk-length",
-      "out-of-memory",
-      "",
-      "source-file-not-found"
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "import_progress": {
      "type": "number",
@@ -4914,11 +5101,34 @@
   "resp_get_v1_bdbs_alerts__entries____map___item__bdb_backup_delayed": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -4926,33 +5136,34 @@
   "resp_get_v1_bdbs_alerts__entries____map___item__bdb_crdt_src_high_syncer_lag": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
     },
     "threshold": {
-     "type": "integer",
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
      "minimum": -9223372036854775808,
      "maximum": 9223372036854775807
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_bdbs_alerts__entries____map___item__bdb_crdt_src_syncer_connection_error__change_value": {
-   "type": "object",
-   "properties": {
-    "resync_type": {
-     "type": "string",
-     "maxLength": 256
-    },
-    "state": {
-     "type": "boolean"
-    },
-    "url": {
-     "type": "string",
-     "maxLength": 256
     }
    },
    "additionalProperties": false
@@ -4965,7 +5176,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_bdbs_alerts__entries____map___item__bdb_crdt_src_syncer_connection_error__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -4981,7 +5192,11 @@
      ]
     },
     "threshold": {
-     "type": "integer",
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
      "minimum": -9223372036854775808,
      "maximum": 9223372036854775807
     }
@@ -4991,11 +5206,34 @@
   "resp_get_v1_bdbs_alerts__entries____map___item__bdb_crdt_src_syncer_general_error": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5003,11 +5241,34 @@
   "resp_get_v1_bdbs_alerts__entries____map___item__bdb_high_latency": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5015,14 +5276,32 @@
   "resp_get_v1_bdbs_alerts__entries____map___item__bdb_high_syncer_lag": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
     },
     "threshold": {
-     "type": "integer",
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
      "minimum": -9223372036854775808,
      "maximum": 9223372036854775807
     }
@@ -5032,11 +5311,34 @@
   "resp_get_v1_bdbs_alerts__entries____map___item__bdb_high_throughput": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5044,11 +5346,34 @@
   "resp_get_v1_bdbs_alerts__entries____map___item__bdb_long_running_action": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5056,11 +5381,34 @@
   "resp_get_v1_bdbs_alerts__entries____map___item__bdb_low_throughput": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5068,11 +5416,34 @@
   "resp_get_v1_bdbs_alerts__entries____map___item__bdb_proxy_cert_expiring_soon": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5080,11 +5451,34 @@
   "resp_get_v1_bdbs_alerts__entries____map___item__bdb_ram_dataset_overhead": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5092,11 +5486,34 @@
   "resp_get_v1_bdbs_alerts__entries____map___item__bdb_ram_values": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5104,14 +5521,32 @@
   "resp_get_v1_bdbs_alerts__entries____map___item__bdb_replica_src_high_syncer_lag": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
     },
     "threshold": {
-     "type": "integer",
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
      "minimum": -9223372036854775808,
      "maximum": 9223372036854775807
     }
@@ -5121,14 +5556,32 @@
   "resp_get_v1_bdbs_alerts__entries____map___item__bdb_replica_src_syncer_connection_error": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
     },
     "threshold": {
-     "type": "integer",
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
      "minimum": -9223372036854775808,
      "maximum": 9223372036854775807
     }
@@ -5138,11 +5591,34 @@
   "resp_get_v1_bdbs_alerts__entries____map___item__bdb_replica_src_syncer_general_error": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5150,11 +5626,34 @@
   "resp_get_v1_bdbs_alerts__entries____map___item__bdb_shard_num_ram_values": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5162,28 +5661,34 @@
   "resp_get_v1_bdbs_alerts__entries____map___item__bdb_size": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
-    "state": {
-     "type": "null"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_bdbs_alerts__entries____map___item__bdb_syncer_connection_error__change_value": {
-   "type": "object",
-   "properties": {
-    "resync_type": {
+    "severity": {
      "type": "string",
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
+     "type": [
+      "boolean",
+      "null"
+     ]
     },
-    "url": {
-     "type": "string",
-     "maxLength": 256
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5196,7 +5701,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_bdbs_alerts__entries____map___item__bdb_syncer_connection_error__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -5212,7 +5717,11 @@
      ]
     },
     "threshold": {
-     "type": "integer",
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
      "minimum": -9223372036854775808,
      "maximum": 9223372036854775807
     }
@@ -5222,11 +5731,34 @@
   "resp_get_v1_bdbs_alerts__entries____map___item__bdb_syncer_general_error": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5305,15 +5837,34 @@
   "resp_get_v1_bdbs_alerts_id__bdb_backup_delayed": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
-    "state": {
-     "type": "null"
-    },
-    "threshold": {
+    "severity": {
      "type": "string",
      "maxLength": 256
+    },
+    "state": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5321,33 +5872,34 @@
   "resp_get_v1_bdbs_alerts_id__bdb_crdt_src_high_syncer_lag": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
     },
     "threshold": {
-     "type": "integer",
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
      "minimum": -9223372036854775808,
      "maximum": 9223372036854775807
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_bdbs_alerts_id__bdb_crdt_src_syncer_connection_error__change_value": {
-   "type": "object",
-   "properties": {
-    "resync_type": {
-     "type": "string",
-     "maxLength": 256
-    },
-    "state": {
-     "type": "boolean"
-    },
-    "url": {
-     "type": "string",
-     "maxLength": 256
     }
    },
    "additionalProperties": false
@@ -5360,7 +5912,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_bdbs_alerts_id__bdb_crdt_src_syncer_connection_error__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -5376,7 +5928,11 @@
      ]
     },
     "threshold": {
-     "type": "integer",
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
      "minimum": -9223372036854775808,
      "maximum": 9223372036854775807
     }
@@ -5386,15 +5942,34 @@
   "resp_get_v1_bdbs_alerts_id__bdb_crdt_src_syncer_general_error": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
-    "state": {
-     "type": "null"
-    },
-    "threshold": {
+    "severity": {
      "type": "string",
      "maxLength": 256
+    },
+    "state": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5402,15 +5977,34 @@
   "resp_get_v1_bdbs_alerts_id__bdb_high_latency": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
-    "state": {
-     "type": "null"
-    },
-    "threshold": {
+    "severity": {
      "type": "string",
      "maxLength": 256
+    },
+    "state": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5418,14 +6012,32 @@
   "resp_get_v1_bdbs_alerts_id__bdb_high_syncer_lag": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
     },
     "threshold": {
-     "type": "integer",
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
      "minimum": -9223372036854775808,
      "maximum": 9223372036854775807
     }
@@ -5435,15 +6047,34 @@
   "resp_get_v1_bdbs_alerts_id__bdb_high_throughput": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
-    "state": {
-     "type": "null"
-    },
-    "threshold": {
+    "severity": {
      "type": "string",
      "maxLength": 256
+    },
+    "state": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5451,15 +6082,34 @@
   "resp_get_v1_bdbs_alerts_id__bdb_long_running_action": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
-    "state": {
-     "type": "null"
-    },
-    "threshold": {
+    "severity": {
      "type": "string",
      "maxLength": 256
+    },
+    "state": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5467,15 +6117,34 @@
   "resp_get_v1_bdbs_alerts_id__bdb_low_throughput": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
-    "state": {
-     "type": "null"
-    },
-    "threshold": {
+    "severity": {
      "type": "string",
      "maxLength": 256
+    },
+    "state": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5483,15 +6152,34 @@
   "resp_get_v1_bdbs_alerts_id__bdb_proxy_cert_expiring_soon": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
-    "state": {
-     "type": "null"
-    },
-    "threshold": {
+    "severity": {
      "type": "string",
      "maxLength": 256
+    },
+    "state": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5499,15 +6187,34 @@
   "resp_get_v1_bdbs_alerts_id__bdb_ram_dataset_overhead": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
-    "state": {
-     "type": "null"
-    },
-    "threshold": {
+    "severity": {
      "type": "string",
      "maxLength": 256
+    },
+    "state": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5515,15 +6222,34 @@
   "resp_get_v1_bdbs_alerts_id__bdb_ram_values": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
-    "state": {
-     "type": "null"
-    },
-    "threshold": {
+    "severity": {
      "type": "string",
      "maxLength": 256
+    },
+    "state": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5531,14 +6257,32 @@
   "resp_get_v1_bdbs_alerts_id__bdb_replica_src_high_syncer_lag": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
     },
     "threshold": {
-     "type": "integer",
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
      "minimum": -9223372036854775808,
      "maximum": 9223372036854775807
     }
@@ -5548,14 +6292,32 @@
   "resp_get_v1_bdbs_alerts_id__bdb_replica_src_syncer_connection_error": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
     },
     "threshold": {
-     "type": "integer",
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
      "minimum": -9223372036854775808,
      "maximum": 9223372036854775807
     }
@@ -5565,15 +6327,34 @@
   "resp_get_v1_bdbs_alerts_id__bdb_replica_src_syncer_general_error": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
-    "state": {
-     "type": "null"
-    },
-    "threshold": {
+    "severity": {
      "type": "string",
      "maxLength": 256
+    },
+    "state": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5581,15 +6362,34 @@
   "resp_get_v1_bdbs_alerts_id__bdb_shard_num_ram_values": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
-    "state": {
-     "type": "null"
-    },
-    "threshold": {
+    "severity": {
      "type": "string",
      "maxLength": 256
+    },
+    "state": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5597,28 +6397,34 @@
   "resp_get_v1_bdbs_alerts_id__bdb_size": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
-    "state": {
-     "type": "null"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_bdbs_alerts_id__bdb_syncer_connection_error__change_value": {
-   "type": "object",
-   "properties": {
-    "resync_type": {
+    "severity": {
      "type": "string",
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
+     "type": [
+      "boolean",
+      "null"
+     ]
     },
-    "url": {
-     "type": "string",
-     "maxLength": 256
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5631,7 +6437,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_bdbs_alerts_id__bdb_syncer_connection_error__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -5647,7 +6453,11 @@
      ]
     },
     "threshold": {
-     "type": "integer",
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
      "minimum": -9223372036854775808,
      "maximum": 9223372036854775807
     }
@@ -5657,15 +6467,34 @@
   "resp_get_v1_bdbs_alerts_id__bdb_syncer_general_error": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
-    "state": {
-     "type": "null"
-    },
-    "threshold": {
+    "severity": {
      "type": "string",
      "maxLength": 256
+    },
+    "state": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5737,11 +6566,34 @@
   "resp_get_v1_bdbs_alerts_id_alert": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false,
@@ -5750,25 +6602,34 @@
   "resp_get_v1_bdbs_crdt_sources_alerts__entries____map___item__entries____map___item__crdt_src_high_syncer_lag": {
    "type": "object",
    "properties": {
-    "state": {
-     "type": "null"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_bdbs_crdt_sources_alerts__entries____map___item__entries____map___item__crdt_src_syncer_connection_error__change_value": {
-   "type": "object",
-   "properties": {
-    "resync_type": {
+    "change_time": {
      "type": "string",
      "maxLength": 256
     },
-    "state": {
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
+    "enabled": {
      "type": "boolean"
     },
-    "url": {
+    "severity": {
      "type": "string",
      "maxLength": 256
+    },
+    "state": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5781,7 +6642,10 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_bdbs_crdt_sources_alerts__entries____map___item__entries____map___item__crdt_src_syncer_connection_error__change_value"
+     "$ref": "#/definitions/alert_change_value"
+    },
+    "enabled": {
+     "type": "boolean"
     },
     "severity": {
      "type": "string",
@@ -5792,6 +6656,15 @@
       "boolean",
       "null"
      ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5826,25 +6699,34 @@
   "resp_get_v1_bdbs_crdt_sources_alerts_id__entries____map___item__entries____map___item__crdt_src_high_syncer_lag": {
    "type": "object",
    "properties": {
-    "state": {
-     "type": "null"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_bdbs_crdt_sources_alerts_id__entries____map___item__entries____map___item__crdt_src_syncer_connection_error__change_value": {
-   "type": "object",
-   "properties": {
-    "resync_type": {
+    "change_time": {
      "type": "string",
      "maxLength": 256
     },
-    "state": {
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
+    "enabled": {
      "type": "boolean"
     },
-    "url": {
+    "severity": {
      "type": "string",
      "maxLength": 256
+    },
+    "state": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5857,7 +6739,10 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_bdbs_crdt_sources_alerts_id__entries____map___item__entries____map___item__crdt_src_syncer_connection_error__change_value"
+     "$ref": "#/definitions/alert_change_value"
+    },
+    "enabled": {
+     "type": "boolean"
     },
     "severity": {
      "type": "string",
@@ -5868,6 +6753,15 @@
       "boolean",
       "null"
      ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5902,25 +6796,34 @@
   "resp_get_v1_bdbs_crdt_sources_alerts_id_id__crdt_src_high_syncer_lag": {
    "type": "object",
    "properties": {
-    "state": {
-     "type": "null"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_bdbs_crdt_sources_alerts_id_id__crdt_src_syncer_connection_error__change_value": {
-   "type": "object",
-   "properties": {
-    "resync_type": {
+    "change_time": {
      "type": "string",
      "maxLength": 256
     },
-    "state": {
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
+    "enabled": {
      "type": "boolean"
     },
-    "url": {
+    "severity": {
      "type": "string",
      "maxLength": 256
+    },
+    "state": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5933,7 +6836,10 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_bdbs_crdt_sources_alerts_id_id__crdt_src_syncer_connection_error__change_value"
+     "$ref": "#/definitions/alert_change_value"
+    },
+    "enabled": {
+     "type": "boolean"
     },
     "severity": {
      "type": "string",
@@ -5944,6 +6850,15 @@
       "boolean",
       "null"
      ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5964,8 +6879,34 @@
   "resp_get_v1_bdbs_replica_sources_alerts__entries____map___item__entries____map___item__replica_src_high_syncer_lag": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
+    "enabled": {
+     "type": "boolean"
+    },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -5973,8 +6914,34 @@
   "resp_get_v1_bdbs_replica_sources_alerts__entries____map___item__entries____map___item__replica_src_syncer_connection_error": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
+    "enabled": {
+     "type": "boolean"
+    },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -6009,8 +6976,34 @@
   "resp_get_v1_bdbs_replica_sources_alerts_id__entries____map___item__entries____map___item__replica_src_high_syncer_lag": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
+    "enabled": {
+     "type": "boolean"
+    },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -6018,8 +7011,34 @@
   "resp_get_v1_bdbs_replica_sources_alerts_id__entries____map___item__entries____map___item__replica_src_syncer_connection_error": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
+    "enabled": {
+     "type": "boolean"
+    },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -6979,7 +7998,11 @@
      "maxLength": 256
     },
     "last_export_time": {
-     "type": "null"
+     "type": [
+      "null",
+      "string"
+     ],
+     "maxLength": 256
     },
     "progress": {
      "type": [
@@ -8802,19 +9825,6 @@
    "additionalProperties": false,
    "description": "GET /v1/cluster/actions/{action}"
   },
-  "resp_get_v1_cluster_alerts__cluster_ca_cert_about_to_expire__change_value": {
-   "type": "object",
-   "properties": {
-    "global_threshold": {
-     "type": "string",
-     "maxLength": 256
-    },
-    "state": {
-     "type": "boolean"
-    }
-   },
-   "additionalProperties": false
-  },
   "resp_get_v1_cluster_alerts__cluster_ca_cert_about_to_expire": {
    "type": "object",
    "properties": {
@@ -8823,7 +9833,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_cluster_alerts__cluster_ca_cert_about_to_expire__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -8833,28 +9843,19 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_cluster_alerts__cluster_certs_about_to_expire__change_value": {
-   "type": "object",
-   "properties": {
-    "certs_about_to_expire": {
-     "type": "array",
-     "items": {
-      "type": "string",
-      "maxLength": 256
-     },
-     "maxItems": 100000
+     "type": [
+      "boolean",
+      "null"
+     ]
     },
-    "global_threshold": {
-     "type": "string",
-     "maxLength": 256
-    },
-    "state": {
-     "type": "boolean"
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -8867,7 +9868,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_cluster_alerts__cluster_certs_about_to_expire__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -8877,21 +9878,19 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_cluster_alerts__cluster_even_node_count__change_value": {
-   "type": "object",
-   "properties": {
-    "node_count": {
-     "type": "integer",
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
      "minimum": -9223372036854775808,
      "maximum": 9223372036854775807
-    },
-    "state": {
-     "type": "boolean"
     }
    },
    "additionalProperties": false
@@ -8904,7 +9903,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_cluster_alerts__cluster_even_node_count__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -8914,21 +9913,19 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_cluster_alerts__cluster_flash_overcommit__change_value": {
-   "type": "object",
-   "properties": {
-    "bdbs_committed_flash": {
-     "type": "integer",
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
      "minimum": -9223372036854775808,
      "maximum": 9223372036854775807
-    },
-    "state": {
-     "type": "boolean"
     }
    },
    "additionalProperties": false
@@ -8941,7 +9938,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_cluster_alerts__cluster_flash_overcommit__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -8951,16 +9948,19 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_cluster_alerts__cluster_inconsistent_rl_sw__change_value": {
-   "type": "object",
-   "properties": {
-    "state": {
-     "type": "boolean"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -8973,7 +9973,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_cluster_alerts__cluster_inconsistent_rl_sw__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -8983,20 +9983,19 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_cluster_alerts__cluster_internal_bdb__change_value": {
-   "type": "object",
-   "properties": {
-    "internal_bdb": {
-     "type": "string",
-     "maxLength": 256
+     "type": [
+      "boolean",
+      "null"
+     ]
     },
-    "state": {
-     "type": "boolean"
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -9009,7 +10008,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_cluster_alerts__cluster_internal_bdb__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -9019,20 +10018,19 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_cluster_alerts__cluster_license_about_to_expire__change_value": {
-   "type": "object",
-   "properties": {
-    "global_threshold": {
-     "type": "string",
-     "maxLength": 256
+     "type": [
+      "boolean",
+      "null"
+     ]
     },
-    "state": {
-     "type": "boolean"
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -9045,7 +10043,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_cluster_alerts__cluster_license_about_to_expire__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -9055,24 +10053,19 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_cluster_alerts__cluster_multiple_nodes_down__change_value": {
-   "type": "object",
-   "properties": {
-    "dead_nodes": {
-     "type": "array",
-     "items": {
-      "type": "string",
-      "maxLength": 3
-     },
-     "maxItems": 100000
+     "type": [
+      "boolean",
+      "null"
+     ]
     },
-    "state": {
-     "type": "boolean"
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -9085,7 +10078,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_cluster_alerts__cluster_multiple_nodes_down__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -9095,16 +10088,19 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_cluster_alerts__cluster_ocsp_query_failed__change_value": {
-   "type": "object",
-   "properties": {
-    "state": {
-     "type": "boolean"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -9117,7 +10113,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_cluster_alerts__cluster_ocsp_query_failed__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -9127,16 +10123,19 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_cluster_alerts__cluster_ocsp_status_revoked__change_value": {
-   "type": "object",
-   "properties": {
-    "state": {
-     "type": "boolean"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -9149,7 +10148,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_cluster_alerts__cluster_ocsp_status_revoked__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -9159,21 +10158,19 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_cluster_alerts__cluster_ram_overcommit__change_value": {
-   "type": "object",
-   "properties": {
-    "bdbs_committed_ram": {
-     "type": "integer",
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
      "minimum": -9223372036854775808,
      "maximum": 9223372036854775807
-    },
-    "state": {
-     "type": "boolean"
     }
    },
    "additionalProperties": false
@@ -9186,7 +10183,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_cluster_alerts__cluster_ram_overcommit__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -9196,16 +10193,19 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_cluster_alerts__cluster_too_few_nodes_for_replication__change_value": {
-   "type": "object",
-   "properties": {
-    "state": {
-     "type": "boolean"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -9218,7 +10218,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_cluster_alerts__cluster_too_few_nodes_for_replication__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -9228,28 +10228,17 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_cluster_alerts__cluster_users_count_approaches_limit__change_value": {
-   "type": "object",
-   "properties": {
-    "global_threshold": {
-     "type": "string",
-     "maxLength": 256
+     "type": [
+      "boolean",
+      "null"
+     ]
     },
-    "max_users_limit": {
-     "type": "integer",
-     "minimum": -9223372036854775808,
-     "maximum": 9223372036854775807
-    },
-    "state": {
-     "type": "boolean"
-    },
-    "users_count": {
-     "type": "integer",
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
      "minimum": -9223372036854775808,
      "maximum": 9223372036854775807
     }
@@ -9264,7 +10253,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_cluster_alerts__cluster_users_count_approaches_limit__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -9274,7 +10263,19 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -12246,11 +13247,8 @@
      "type": "boolean"
     },
     "backup_failure_reason": {
-     "enum": [
-      "no-permission",
-      "wrong-file-path",
-      "general-error"
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "backup_history": {
      "type": "integer",
@@ -12550,11 +13548,8 @@
      ]
     },
     "export_failure_reason": {
-     "enum": [
-      "no-permission",
-      "wrong-file-path",
-      "general-error"
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "export_progress": {
      "type": "number",
@@ -12628,15 +13623,8 @@
      "type": "boolean"
     },
     "import_failure_reason": {
-     "enum": [
-      "download-error",
-      "file-corrupted",
-      "general-error",
-      "file-larger-than-mem-limit:<n bytes of expected dataset>:<n bytes configured bdb limit>",
-      "key-too-long",
-      "invalid-bulk-length",
-      "out-of-memory"
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "import_progress": {
      "type": "number",
@@ -14734,11 +15722,8 @@
      "type": "boolean"
     },
     "backup_failure_reason": {
-     "enum": [
-      "no-permission",
-      "wrong-file-path",
-      "general-error"
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "backup_history": {
      "type": "integer",
@@ -15034,11 +16019,8 @@
      ]
     },
     "export_failure_reason": {
-     "enum": [
-      "no-permission",
-      "wrong-file-path",
-      "general-error"
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "export_progress": {
      "type": "number",
@@ -15112,15 +16094,8 @@
      "type": "boolean"
     },
     "import_failure_reason": {
-     "enum": [
-      "download-error",
-      "file-corrupted",
-      "general-error",
-      "file-larger-than-mem-limit:<n bytes of expected dataset>:<n bytes configured bdb limit>",
-      "key-too-long",
-      "invalid-bulk-length",
-      "out-of-memory"
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "import_progress": {
      "type": "number",
@@ -17290,11 +18265,8 @@
      "type": "boolean"
     },
     "backup_failure_reason": {
-     "enum": [
-      "no-permission",
-      "wrong-file-path",
-      "general-error"
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "backup_history": {
      "type": "integer",
@@ -17591,11 +18563,8 @@
      ]
     },
     "export_failure_reason": {
-     "enum": [
-      "no-permission",
-      "wrong-file-path",
-      "general-error"
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "export_progress": {
      "type": "number",
@@ -17669,15 +18638,8 @@
      "type": "boolean"
     },
     "import_failure_reason": {
-     "enum": [
-      "download-error",
-      "file-corrupted",
-      "general-error",
-      "file-larger-than-mem-limit:<n bytes of expected dataset>:<n bytes configured bdb limit>",
-      "key-too-long",
-      "invalid-bulk-length",
-      "out-of-memory"
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "import_progress": {
      "type": "number",
@@ -19937,11 +20899,8 @@
      "type": "boolean"
     },
     "backup_failure_reason": {
-     "enum": [
-      "no-permission",
-      "wrong-file-path",
-      "general-error"
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "backup_history": {
      "type": "integer",
@@ -20250,11 +21209,8 @@
      ]
     },
     "export_failure_reason": {
-     "enum": [
-      "no-permission",
-      "wrong-file-path",
-      "general-error"
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "export_progress": {
      "type": "number",
@@ -20328,15 +21284,8 @@
      "type": "boolean"
     },
     "import_failure_reason": {
-     "enum": [
-      "download-error",
-      "file-corrupted",
-      "general-error",
-      "file-larger-than-mem-limit:<n bytes of expected dataset>:<n bytes configured bdb limit>",
-      "key-too-long",
-      "invalid-bulk-length",
-      "out-of-memory"
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "import_progress": {
      "type": "number",
@@ -22434,11 +23383,8 @@
      "type": "boolean"
     },
     "backup_failure_reason": {
-     "enum": [
-      "no-permission",
-      "wrong-file-path",
-      "general-error"
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "backup_history": {
      "type": "integer",
@@ -22734,11 +23680,8 @@
      ]
     },
     "export_failure_reason": {
-     "enum": [
-      "no-permission",
-      "wrong-file-path",
-      "general-error"
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "export_progress": {
      "type": "number",
@@ -22812,15 +23755,8 @@
      "type": "boolean"
     },
     "import_failure_reason": {
-     "enum": [
-      "download-error",
-      "file-corrupted",
-      "general-error",
-      "file-larger-than-mem-limit:<n bytes of expected dataset>:<n bytes configured bdb limit>",
-      "key-too-long",
-      "invalid-bulk-length",
-      "out-of-memory"
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "import_progress": {
      "type": "number",
@@ -24990,11 +25926,8 @@
      "type": "boolean"
     },
     "backup_failure_reason": {
-     "enum": [
-      "no-permission",
-      "wrong-file-path",
-      "general-error"
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "backup_history": {
      "type": "integer",
@@ -25291,11 +26224,8 @@
      ]
     },
     "export_failure_reason": {
-     "enum": [
-      "no-permission",
-      "wrong-file-path",
-      "general-error"
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "export_progress": {
      "type": "number",
@@ -25369,15 +26299,8 @@
      "type": "boolean"
     },
     "import_failure_reason": {
-     "enum": [
-      "download-error",
-      "file-corrupted",
-      "general-error",
-      "file-larger-than-mem-limit:<n bytes of expected dataset>:<n bytes configured bdb limit>",
-      "key-too-long",
-      "invalid-bulk-length",
-      "out-of-memory"
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "import_progress": {
      "type": "number",
@@ -26877,6 +27800,10 @@
      "maxLength": 256,
      "pattern": "^[A-Za-z0-9 +\\-@~%&*.:_{}]+$"
     },
+    "action": {
+     "type": "string",
+     "maxLength": 256
+    },
     "bdb_name": {
      "type": "string",
      "maxLength": 256
@@ -26889,6 +27816,24 @@
      "minimum": 1,
      "maximum": 10000,
      "maxLength": 5
+    },
+    "bdbs_committed_flash": {
+     "type": "integer",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "bdbs_committed_ram": {
+     "type": "integer",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "certs_about_to_expire": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "maxLength": 256
+     },
+     "maxItems": 100000
     },
     "check_name": {
      "type": "string",
@@ -26903,6 +27848,11 @@
      "minimum": -9223372036854775808,
      "maximum": 9223372036854775807
     },
+    "cpu_util": {
+     "type": "number",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
     "crdb_name": {
      "type": "string",
      "maxLength": 256
@@ -26912,7 +27862,37 @@
      "minimum": -9223372036854775808,
      "maximum": 9223372036854775807
     },
+    "dead_nodes": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "maxLength": 3
+     },
+     "maxItems": 100000
+    },
     "description": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "destination": {
+     "$ref": "#/definitions/bdb__backup_location"
+    },
+    "disk": {
+     "type": "integer",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "duration": {
+     "type": "integer",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "free": {
+     "type": "integer",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "global_threshold": {
      "type": "string",
      "maxLength": 256
     },
@@ -26920,13 +27900,53 @@
      "type": "string",
      "maxLength": 256
     },
+    "instance_ids": {
+     "type": "array",
+     "maxItems": 1000,
+     "items": {
+      "type": "integer",
+      "minimum": -9223372036854775808,
+      "maximum": 9223372036854775807
+     }
+    },
+    "instance_names": {
+     "type": "array",
+     "maxItems": 1000,
+     "items": {
+      "type": "string",
+      "maxLength": 256
+     }
+    },
+    "internal_bdb": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "invalid_path": {
+     "type": "string",
+     "maxLength": 256
+    },
     "management": {
      "type": "string",
      "maxLength": 256
     },
+    "max_users_limit": {
+     "type": "integer",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "memory_util": {
+     "type": "number",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
     "method": {
      "type": "string",
      "maxLength": 256
+    },
+    "missing": {
+     "type": "integer",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     },
     "module_name": {
      "type": "string",
@@ -26940,9 +27960,20 @@
      "type": "string",
      "maxLength": 256
     },
+    "needed": {
+     "type": "integer",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "net_used": {
+     "type": "number",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
     "new_val": {
      "type": "string",
-     "maxLength": 256
+     "maxLength": 65536,
+     "pattern": "^[\\t\\n\\r\\x20-\\x7E\\u00A0-\\uFFFF]*$"
     },
     "node_count": {
      "type": "integer",
@@ -26950,12 +27981,18 @@
      "maximum": 9223372036854775807
     },
     "node_uid": {
-     "type": "string",
-     "maxLength": 3
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     },
     "old_val": {
      "type": "string",
-     "maxLength": 256
+     "maxLength": 65536,
+     "pattern": "^[\\t\\n\\r\\x20-\\x7E\\u00A0-\\uFFFF]*$"
     },
     "originator_email": {
      "type": "string",
@@ -26975,7 +28012,7 @@
     },
     "redis_acl_uid": {
      "type": "string",
-     "maxLength": 5
+     "maxLength": 256
     },
     "req": {
      "$ref": "#/definitions/resp_get_v1_logs__entries____list___item__req"
@@ -26988,13 +28025,17 @@
      "type": "string",
      "maxLength": 256
     },
+    "resolved_path": {
+     "type": "string",
+     "maxLength": 256
+    },
     "resync_type": {
      "type": "string",
      "maxLength": 256
     },
     "role_uid": {
      "type": "string",
-     "maxLength": 5
+     "maxLength": 256
     },
     "severity": {
      "type": "string",
@@ -27003,9 +28044,35 @@
     "state": {
      "type": "boolean"
     },
+    "storage_util": {
+     "type": "number",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
     "time": {
      "type": "string",
      "maxLength": 256
+    },
+    "top_processes": {
+     "type": "array",
+     "maxItems": 1000,
+     "items": {
+      "$ref": "#/definitions/alert_change_value__top_processes_item"
+     }
+    },
+    "total_req": {
+     "type": "number",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     },
     "type": {
      "type": "string",
@@ -27014,6 +28081,16 @@
     "url": {
      "type": "string",
      "maxLength": 256
+    },
+    "used": {
+     "type": "integer",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
+    },
+    "used_memory": {
+     "type": "integer",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     },
     "user_name": {
      "type": "string",
@@ -27026,6 +28103,11 @@
     "username": {
      "type": "string",
      "maxLength": 256
+    },
+    "users_count": {
+     "type": "integer",
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -27201,15 +28283,6 @@
    "additionalProperties": false,
    "description": "GET /v1/nodes/actions"
   },
-  "resp_get_v1_nodes_alerts__entries____map___item__node_aof_slow_disk_io__change_value": {
-   "type": "object",
-   "properties": {
-    "state": {
-     "type": "boolean"
-    }
-   },
-   "additionalProperties": false
-  },
   "resp_get_v1_nodes_alerts__entries____map___item__node_aof_slow_disk_io": {
    "type": "object",
    "properties": {
@@ -27218,7 +28291,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_nodes_alerts__entries____map___item__node_aof_slow_disk_io__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -27228,35 +28301,19 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_nodes_alerts__entries____map___item__node_checks_error__change_value": {
-   "type": "object",
-   "properties": {
-    "check_name": {
      "type": [
-      "null",
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
       "string"
      ],
-     "maxLength": 256
-    },
-    "checks_error": {
-     "type": [
-      "null",
-      "string"
-     ],
-     "maxLength": 256
-    },
-    "checks_time": {
-     "type": "integer",
+     "maxLength": 256,
      "minimum": -9223372036854775808,
      "maximum": 9223372036854775807
-    },
-    "state": {
-     "type": "boolean"
     }
    },
    "additionalProperties": false
@@ -27269,7 +28326,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_nodes_alerts__entries____map___item__node_checks_error__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -27279,7 +28336,19 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -27287,27 +28356,32 @@
   "resp_get_v1_nodes_alerts__entries____map___item__node_cpu_utilization": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
-    "state": {
-     "type": "null"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_nodes_alerts__entries____map___item__node_ephemeral_storage__change_value": {
-   "type": "object",
-   "properties": {
-    "global_threshold": {
+    "severity": {
      "type": "string",
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
+     "type": [
+      "boolean",
+      "null"
+     ]
     },
-    "storage_util": {
-     "type": "number",
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
      "minimum": -9223372036854775808,
      "maximum": 9223372036854775807
     }
@@ -27322,7 +28396,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_nodes_alerts__entries____map___item__node_ephemeral_storage__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -27332,16 +28406,19 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_nodes_alerts__entries____map___item__node_failed__change_value": {
-   "type": "object",
-   "properties": {
-    "state": {
-     "type": "boolean"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -27354,7 +28431,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_nodes_alerts__entries____map___item__node_failed__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -27364,7 +28441,19 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -27372,43 +28461,32 @@
   "resp_get_v1_nodes_alerts__entries____map___item__node_free_flash": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
-    "state": {
-     "type": "null"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_nodes_alerts__entries____map___item__node_insufficient_disk_aofrw__change_value": {
-   "type": "object",
-   "properties": {
-    "disk": {
-     "type": "integer",
-     "minimum": -9223372036854775808,
-     "maximum": 9223372036854775807
-    },
-    "free": {
-     "type": "integer",
-     "minimum": -9223372036854775808,
-     "maximum": 9223372036854775807
-    },
-    "missing": {
-     "type": "integer",
-     "minimum": -9223372036854775808,
-     "maximum": 9223372036854775807
-    },
-    "needed": {
-     "type": "integer",
-     "minimum": -9223372036854775808,
-     "maximum": 9223372036854775807
+    "severity": {
+     "type": "string",
+     "maxLength": 256
     },
     "state": {
-     "type": "boolean"
+     "type": [
+      "boolean",
+      "null"
+     ]
     },
-    "used": {
-     "type": "integer",
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
      "minimum": -9223372036854775808,
      "maximum": 9223372036854775807
     }
@@ -27423,7 +28501,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_nodes_alerts__entries____map___item__node_insufficient_disk_aofrw__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -27433,28 +28511,19 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_nodes_alerts__entries____map___item__node_internal_certs_about_to_expire__change_value": {
-   "type": "object",
-   "properties": {
-    "certs_about_to_expire": {
-     "type": "array",
-     "items": {
-      "type": "string",
-      "maxLength": 256
-     },
-     "maxItems": 100000
+     "type": [
+      "boolean",
+      "null"
+     ]
     },
-    "global_threshold": {
-     "type": "string",
-     "maxLength": 256
-    },
-    "state": {
-     "type": "boolean"
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -27467,7 +28536,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_nodes_alerts__entries____map___item__node_internal_certs_about_to_expire__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -27477,7 +28546,19 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -27485,11 +28566,34 @@
   "resp_get_v1_nodes_alerts__entries____map___item__node_memory": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -27497,27 +28601,32 @@
   "resp_get_v1_nodes_alerts__entries____map___item__node_net_throughput": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
-    "state": {
-     "type": "null"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_nodes_alerts__entries____map___item__node_persistent_storage__change_value": {
-   "type": "object",
-   "properties": {
-    "global_threshold": {
+    "severity": {
      "type": "string",
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
+     "type": [
+      "boolean",
+      "null"
+     ]
     },
-    "storage_util": {
-     "type": "number",
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
      "minimum": -9223372036854775808,
      "maximum": 9223372036854775807
     }
@@ -27532,7 +28641,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_nodes_alerts__entries____map___item__node_persistent_storage__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -27542,7 +28651,19 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -27594,15 +28715,6 @@
    "maxProperties": 100000,
    "description": "GET /v1/nodes/alerts"
   },
-  "resp_get_v1_nodes_alerts_id__node_aof_slow_disk_io__change_value": {
-   "type": "object",
-   "properties": {
-    "state": {
-     "type": "boolean"
-    }
-   },
-   "additionalProperties": false
-  },
   "resp_get_v1_nodes_alerts_id__node_aof_slow_disk_io": {
    "type": "object",
    "properties": {
@@ -27611,7 +28723,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_nodes_alerts_id__node_aof_slow_disk_io__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -27621,35 +28733,19 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_nodes_alerts_id__node_checks_error__change_value": {
-   "type": "object",
-   "properties": {
-    "check_name": {
      "type": [
-      "null",
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
       "string"
      ],
-     "maxLength": 256
-    },
-    "checks_error": {
-     "type": [
-      "null",
-      "string"
-     ],
-     "maxLength": 256
-    },
-    "checks_time": {
-     "type": "integer",
+     "maxLength": 256,
      "minimum": -9223372036854775808,
      "maximum": 9223372036854775807
-    },
-    "state": {
-     "type": "boolean"
     }
    },
    "additionalProperties": false
@@ -27662,7 +28758,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_nodes_alerts_id__node_checks_error__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -27672,7 +28768,19 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -27680,27 +28788,32 @@
   "resp_get_v1_nodes_alerts_id__node_cpu_utilization": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
-    "state": {
-     "type": "null"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_nodes_alerts_id__node_ephemeral_storage__change_value": {
-   "type": "object",
-   "properties": {
-    "global_threshold": {
+    "severity": {
      "type": "string",
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
+     "type": [
+      "boolean",
+      "null"
+     ]
     },
-    "storage_util": {
-     "type": "number",
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
      "minimum": -9223372036854775808,
      "maximum": 9223372036854775807
     }
@@ -27715,7 +28828,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_nodes_alerts_id__node_ephemeral_storage__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -27725,16 +28838,19 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_nodes_alerts_id__node_failed__change_value": {
-   "type": "object",
-   "properties": {
-    "state": {
-     "type": "boolean"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -27747,7 +28863,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_nodes_alerts_id__node_failed__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -27757,7 +28873,19 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -27765,43 +28893,32 @@
   "resp_get_v1_nodes_alerts_id__node_free_flash": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
-    "state": {
-     "type": "null"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_nodes_alerts_id__node_insufficient_disk_aofrw__change_value": {
-   "type": "object",
-   "properties": {
-    "disk": {
-     "type": "integer",
-     "minimum": -9223372036854775808,
-     "maximum": 9223372036854775807
-    },
-    "free": {
-     "type": "integer",
-     "minimum": -9223372036854775808,
-     "maximum": 9223372036854775807
-    },
-    "missing": {
-     "type": "integer",
-     "minimum": -9223372036854775808,
-     "maximum": 9223372036854775807
-    },
-    "needed": {
-     "type": "integer",
-     "minimum": -9223372036854775808,
-     "maximum": 9223372036854775807
+    "severity": {
+     "type": "string",
+     "maxLength": 256
     },
     "state": {
-     "type": "boolean"
+     "type": [
+      "boolean",
+      "null"
+     ]
     },
-    "used": {
-     "type": "integer",
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
      "minimum": -9223372036854775808,
      "maximum": 9223372036854775807
     }
@@ -27816,7 +28933,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_nodes_alerts_id__node_insufficient_disk_aofrw__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -27826,28 +28943,19 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_nodes_alerts_id__node_internal_certs_about_to_expire__change_value": {
-   "type": "object",
-   "properties": {
-    "certs_about_to_expire": {
-     "type": "array",
-     "items": {
-      "type": "string",
-      "maxLength": 256
-     },
-     "maxItems": 100000
+     "type": [
+      "boolean",
+      "null"
+     ]
     },
-    "global_threshold": {
-     "type": "string",
-     "maxLength": 256
-    },
-    "state": {
-     "type": "boolean"
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -27860,7 +28968,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_nodes_alerts_id__node_internal_certs_about_to_expire__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -27870,7 +28978,19 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -27878,11 +28998,34 @@
   "resp_get_v1_nodes_alerts_id__node_memory": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
+    "severity": {
+     "type": "string",
+     "maxLength": 256
+    },
     "state": {
-     "type": "null"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -27890,27 +29033,32 @@
   "resp_get_v1_nodes_alerts_id__node_net_throughput": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
-    "state": {
-     "type": "null"
-    }
-   },
-   "additionalProperties": false
-  },
-  "resp_get_v1_nodes_alerts_id__node_persistent_storage__change_value": {
-   "type": "object",
-   "properties": {
-    "global_threshold": {
+    "severity": {
      "type": "string",
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
+     "type": [
+      "boolean",
+      "null"
+     ]
     },
-    "storage_util": {
-     "type": "number",
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
      "minimum": -9223372036854775808,
      "maximum": 9223372036854775807
     }
@@ -27925,7 +29073,7 @@
      "maxLength": 256
     },
     "change_value": {
-     "$ref": "#/definitions/resp_get_v1_nodes_alerts_id__node_persistent_storage__change_value"
+     "$ref": "#/definitions/alert_change_value"
     },
     "enabled": {
      "type": "boolean"
@@ -27935,7 +29083,19 @@
      "maxLength": 256
     },
     "state": {
-     "type": "boolean"
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -30799,15 +31959,34 @@
   "resp_post_v1_bdbs_alerts_id__bdb_size": {
    "type": "object",
    "properties": {
+    "change_time": {
+     "type": "string",
+     "maxLength": 256
+    },
+    "change_value": {
+     "$ref": "#/definitions/alert_change_value"
+    },
     "enabled": {
      "type": "boolean"
     },
-    "state": {
-     "type": "null"
-    },
-    "threshold": {
+    "severity": {
      "type": "string",
      "maxLength": 256
+    },
+    "state": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "threshold": {
+     "type": [
+      "integer",
+      "string"
+     ],
+     "maxLength": 256,
+     "minimum": -9223372036854775808,
+     "maximum": 9223372036854775807
     }
    },
    "additionalProperties": false
@@ -32913,12 +34092,8 @@
      "type": "boolean"
     },
     "backup_failure_reason": {
-     "enum": [
-      "no-permission",
-      "wrong-file-path",
-      "general-error",
-      ""
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "backup_history": {
      "type": "integer",
@@ -33215,12 +34390,8 @@
      ]
     },
     "export_failure_reason": {
-     "enum": [
-      "no-permission",
-      "wrong-file-path",
-      "general-error",
-      ""
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "export_progress": {
      "type": "number",
@@ -33295,16 +34466,8 @@
      "type": "boolean"
     },
     "import_failure_reason": {
-     "enum": [
-      "download-error",
-      "file-corrupted",
-      "general-error",
-      "file-larger-than-mem-limit:<n bytes of expected dataset>:<n bytes configured bdb limit>",
-      "key-too-long",
-      "invalid-bulk-length",
-      "out-of-memory",
-      ""
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "import_progress": {
      "type": "number",
@@ -37005,12 +38168,8 @@
      "type": "boolean"
     },
     "backup_failure_reason": {
-     "enum": [
-      "no-permission",
-      "wrong-file-path",
-      "general-error",
-      ""
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "backup_history": {
      "type": "integer",
@@ -37307,12 +38466,8 @@
      ]
     },
     "export_failure_reason": {
-     "enum": [
-      "no-permission",
-      "wrong-file-path",
-      "general-error",
-      ""
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "export_progress": {
      "type": "number",
@@ -37387,16 +38542,8 @@
      "type": "boolean"
     },
     "import_failure_reason": {
-     "enum": [
-      "download-error",
-      "file-corrupted",
-      "general-error",
-      "file-larger-than-mem-limit:<n bytes of expected dataset>:<n bytes configured bdb limit>",
-      "key-too-long",
-      "invalid-bulk-length",
-      "out-of-memory",
-      ""
-     ]
+     "type": "string",
+     "maxLength": 256
     },
     "import_progress": {
      "type": "number",
@@ -37979,6 +39126,9 @@
     },
     "default_sharded_proxy_policy": {
      "$ref": "#/definitions/resp_get_v1_logs__entries____list___item__req__default_sharded_proxy_policy"
+    },
+    "max_redis_servers": {
+     "$ref": "#/definitions/resp_get_v1_logs__entries____list___item__req__max_redis_servers"
     }
    },
    "additionalProperties": false

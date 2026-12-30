@@ -40,12 +40,17 @@ def create_app(*, settings: Settings) -> FastAPI:
         app=app, tracer_provider=tracer_provider, excluded_urls=excluded_urls(paths=QUIET_PATHS)
     )
     app.add_middleware(middleware_class=QuietPathsMiddleware)
-    app.exception_handler(exc_class_or_status_code=HTTPException)(refused_request_response)
-    app.exception_handler(exc_class_or_status_code=AccessDeniedError)(access_denied_response)
-    app.exception_handler(exc_class_or_status_code=Exception)(internal_error_response)
+    add_exception_handlers(app=app)
     app.include_router(router=health_router)
     app.include_router(router=target_router)
     return app
+
+
+@log_debug
+def add_exception_handlers(*, app: FastAPI) -> None:
+    app.exception_handler(exc_class_or_status_code=HTTPException)(refused_request_response)
+    app.exception_handler(exc_class_or_status_code=AccessDeniedError)(access_denied_response)
+    app.exception_handler(exc_class_or_status_code=Exception)(internal_error_response)
 
 
 @log_debug

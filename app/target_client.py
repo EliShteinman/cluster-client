@@ -22,25 +22,30 @@ urllib3.disable_warnings(category=InsecureRequestWarning)
 
 @log_info(inputs=("request.method", "request.url"), outputs=("status_code",))
 def send_to_target(*, request: TargetRequest, settings: ForwardingSettings) -> Answer:
-    pool: ThreadPoolExecutor = ThreadPoolExecutor(max_workers=1)
-    call: Future[requests.Response] = pool.submit(
-        copy_context().run, partial(call_target, request=request, settings=settings)
-    )
     try:
-        response: requests.Response = call.result(timeout=settings.timeout_seconds)
+        response: requests.Response = response_in_time(request=request, settings=settings)
     except TimeoutError as error:
         raise NoResponseError(
             reason=f"cannot reach {request.url}: no full answer within {settings.timeout_seconds} seconds"
         ) from error
     except requests.RequestException as error:
         raise classified_error(url=request.url, error=error) from error
-    finally:
-        pool.shutdown(wait=False)
     return Answer(
         status_code=response.status_code,
         headers=returned_headers(response=response),
         content=response.content,
     )
+
+
+def response_in_time(*, request: TargetRequest, settings: ForwardingSettings) -> requests.Response:
+    pool: ThreadPoolExecutor = ThreadPoolExecutor(max_workers=1)
+    call: Future[requests.Response] = pool.submit(
+        copy_context().run, partial(call_target, request=request, settings=settings)
+    )
+    try:
+        return call.result(timeout=settings.timeout_seconds)
+    finally:
+        pool.shutdown(wait=False)
 
 
 def call_target(*, request: TargetRequest, settings: ForwardingSettings) -> requests.Response:

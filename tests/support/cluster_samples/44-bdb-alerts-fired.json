@@ -1,0 +1,296 @@
+{
+  "body": {
+    "1": {
+      "bdb_backup_delayed": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_crdt_src_high_syncer_lag": {
+        "enabled": false,
+        "state": null,
+        "threshold": 0
+      },
+      "bdb_crdt_src_syncer_connection_error": {
+        "enabled": false,
+        "state": null,
+        "threshold": 0
+      },
+      "bdb_crdt_src_syncer_general_error": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_high_latency": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_high_syncer_lag": {
+        "enabled": false,
+        "state": null,
+        "threshold": 0
+      },
+      "bdb_high_throughput": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_long_running_action": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_low_throughput": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_proxy_cert_expiring_soon": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_ram_dataset_overhead": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_ram_values": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_replica_src_high_syncer_lag": {
+        "enabled": false,
+        "state": null,
+        "threshold": 0
+      },
+      "bdb_replica_src_syncer_connection_error": {
+        "enabled": false,
+        "state": null,
+        "threshold": 0
+      },
+      "bdb_replica_src_syncer_general_error": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_shard_num_ram_values": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_size": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_syncer_connection_error": {
+        "enabled": false,
+        "state": null,
+        "threshold": 0
+      },
+      "bdb_syncer_general_error": {
+        "enabled": false,
+        "state": null
+      }
+    },
+    "134": {
+      "bdb_backup_delayed": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_crdt_src_high_syncer_lag": {
+        "enabled": false,
+        "state": null,
+        "threshold": 0
+      },
+      "bdb_crdt_src_syncer_connection_error": {
+        "enabled": false,
+        "state": null,
+        "threshold": 0
+      },
+      "bdb_crdt_src_syncer_general_error": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_high_latency": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_high_syncer_lag": {
+        "enabled": false,
+        "state": null,
+        "threshold": 0
+      },
+      "bdb_high_throughput": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_long_running_action": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_low_throughput": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_proxy_cert_expiring_soon": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_ram_dataset_overhead": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_ram_values": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_replica_src_high_syncer_lag": {
+        "enabled": false,
+        "state": null,
+        "threshold": 0
+      },
+      "bdb_replica_src_syncer_connection_error": {
+        "enabled": false,
+        "state": null,
+        "threshold": 0
+      },
+      "bdb_replica_src_syncer_general_error": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_shard_num_ram_values": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_size": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_syncer_connection_error": {
+        "enabled": false,
+        "state": null,
+        "threshold": 0
+      },
+      "bdb_syncer_general_error": {
+        "enabled": false,
+        "state": null
+      }
+    },
+    "776": {
+      "bdb_backup_delayed": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_crdt_src_high_syncer_lag": {
+        "enabled": false,
+        "state": null,
+        "threshold": 0
+      },
+      "bdb_crdt_src_syncer_connection_error": {
+        "enabled": false,
+        "state": null,
+        "threshold": 0
+      },
+      "bdb_crdt_src_syncer_general_error": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_high_latency": {
+        "enabled": true,
+        "state": null,
+        "threshold": "1"
+      },
+      "bdb_high_syncer_lag": {
+        "enabled": false,
+        "state": null,
+        "threshold": 0
+      },
+      "bdb_high_throughput": {
+        "change_time": "2026-12-30T15:55:40Z",
+        "change_value": {
+          "state": false,
+          "threshold": "1",
+          "total_req": 0
+        },
+        "enabled": true,
+        "severity": "INFO",
+        "state": false,
+        "threshold": "1"
+      },
+      "bdb_long_running_action": {
+        "change_time": "2026-12-30T15:55:40Z",
+        "change_value": {
+          "action": "",
+          "duration": 1798646140,
+          "state": false,
+          "threshold": 1
+        },
+        "enabled": true,
+        "severity": "INFO",
+        "state": false,
+        "threshold": "1"
+      },
+      "bdb_low_throughput": {
+        "change_time": "2026-12-30T15:55:40Z",
+        "change_value": {
+          "state": true,
+          "threshold": "1000000",
+          "total_req": 0
+        },
+        "enabled": true,
+        "severity": "WARNING",
+        "state": true,
+        "threshold": "1000000"
+      },
+      "bdb_proxy_cert_expiring_soon": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_ram_dataset_overhead": {
+        "enabled": true,
+        "state": null,
+        "threshold": "1"
+      },
+      "bdb_ram_values": {
+        "enabled": true,
+        "state": null,
+        "threshold": "1"
+      },
+      "bdb_replica_src_high_syncer_lag": {
+        "enabled": false,
+        "state": null,
+        "threshold": 0
+      },
+      "bdb_replica_src_syncer_connection_error": {
+        "enabled": false,
+        "state": null,
+        "threshold": 0
+      },
+      "bdb_replica_src_syncer_general_error": {
+        "enabled": false,
+        "state": null
+      },
+      "bdb_shard_num_ram_values": {
+        "enabled": true,
+        "state": null,
+        "threshold": "1"
+      },
+      "bdb_size": {
+        "change_time": "2026-12-30T15:55:40Z",
+        "change_value": {
+          "memory_util": 59.501068115234375,
+          "state": true,
+          "threshold": "1"
+        },
+        "enabled": true,
+        "severity": "WARNING",
+        "state": true,
+        "threshold": "1"
+      },
+      "bdb_syncer_connection_error": {
+        "enabled": false,
+        "state": null,
+        "threshold": 0
+      },
+      "bdb_syncer_general_error": {
+        "enabled": false,
+        "state": null
+      }
+    }
+  },
+  "method": "GET",
+  "path": "/v1/bdbs/alerts",
+  "status": 200
+}

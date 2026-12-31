@@ -1,0 +1,60 @@
+from typing import ClassVar, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.consts import HTTP_NAME_PATTERN, METHOD_HEADER, URL_HEADER
+from app.http_url import HttpUrlText
+
+
+class FrozenModel(BaseModel):
+    model_config: ClassVar[ConfigDict] = ConfigDict(frozen=True)
+
+
+class TargetRequest(FrozenModel):
+    model_config: ClassVar[ConfigDict] = ConfigDict(
+        validate_by_name=True, validate_by_alias=True, use_attribute_docstrings=True
+    )
+
+    method: str = Field(alias=METHOD_HEADER, pattern=HTTP_NAME_PATTERN)
+    """Any HTTP method; sent as requests sends it, in upper case"""
+    url: HttpUrlText = Field(alias=URL_HEADER)
+    """An http or https URL of any length; sent as requests sends it, query included"""
+    headers: dict[str, str] = Field(default_factory=dict, repr=False)
+    body: bytes = Field(default=b"")
+
+
+class Answer(FrozenModel):
+    status_code: int
+    headers: dict[str, str] = Field(default_factory=dict)
+    content: bytes = Field(default=b"")
+
+
+class FailureBody(FrozenModel):
+    model_config: ClassVar[ConfigDict] = ConfigDict(use_attribute_docstrings=True)
+
+    error: str
+    """The error code, the same as the x-edge-error header"""
+    rule: str | None = None
+    """The JSON Schema keyword that failed, or the not-JSON rule; rejections only"""
+    field: str | None = None
+    """The failing field; a long path is cut from the start and begins with ..."""
+    reason: list[str]
+    """The whole explanation in parts that each fit the firewall; joined, they are the text"""
+
+
+class FailureDetails(FrozenModel):
+    error: str
+    rule: str | None = None
+    field: str | None = None
+    reason: str
+
+
+class FailureRecord(FailureDetails):
+    method: str
+    url: str
+    target_status_code: int | None = None
+    target_response: str | None = None
+
+
+class HealthStatus(FrozenModel):
+    status: Literal["up"] = Field(default="up")

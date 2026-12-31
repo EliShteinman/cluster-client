@@ -1,0 +1,144 @@
+{
+  "body": {
+    "node_aof_slow_disk_io": {
+      "change_time": "2026-11-22T11:12:49Z",
+      "change_value": {
+        "state": false
+      },
+      "enabled": false,
+      "severity": "INFO",
+      "state": false
+    },
+    "node_checks_error": {
+      "change_time": "2026-11-22T12:04:20Z",
+      "change_value": {
+        "check_name": "pdns_server",
+        "checks_error": "pdns_server process is not running. run '/opt/redislabs/bin/supervisorctl' for more details",
+        "checks_time": 1795349046,
+        "state": true
+      },
+      "enabled": true,
+      "severity": "WARNING",
+      "state": true
+    },
+    "node_cpu_utilization": {
+      "change_time": "2026-12-30T15:51:40Z",
+      "change_value": {
+        "cpu_util": 4.400000000000006,
+        "global_threshold": "1",
+        "state": true,
+        "top_processes": [
+          {
+            "cpu_usage": 0.0,
+            "name": "start.sh"
+          },
+          {
+            "cpu_usage": 0.0,
+            "name": "supervisord"
+          },
+          {
+            "cpu_usage": 0.0,
+            "name": "redis-server-8."
+          },
+          {
+            "cpu_usage": 0.0,
+            "name": "feature_flags_service"
+          },
+          {
+            "cpu_usage": 0.0,
+            "name": "flagd"
+          }
+        ]
+      },
+      "enabled": true,
+      "severity": "WARNING",
+      "state": true
+    },
+    "node_ephemeral_storage": {
+      "change_time": "2026-11-22T11:13:00Z",
+      "change_value": {
+        "global_threshold": "70",
+        "state": false,
+        "storage_util": 18.46492136836309
+      },
+      "enabled": true,
+      "severity": "INFO",
+      "state": false
+    },
+    "node_failed": {
+      "change_time": "2026-12-30T05:59:40Z",
+      "change_value": {
+        "state": false
+      },
+      "enabled": false,
+      "severity": "INFO",
+      "state": false
+    },
+    "node_free_flash": {
+      "enabled": true,
+      "state": null
+    },
+    "node_insufficient_disk_aofrw": {
+      "change_time": "2026-11-22T11:12:48Z",
+      "change_value": {
+        "disk": 485473984512,
+        "free": 371096285184,
+        "missing": -371096285184,
+        "needed": 0,
+        "state": false,
+        "used": 0
+      },
+      "enabled": false,
+      "severity": "INFO",
+      "state": false
+    },
+    "node_internal_certs_about_to_expire": {
+      "change_time": "2026-11-22T11:13:00Z",
+      "change_value": {
+        "certs_about_to_expire": [],
+        "global_threshold": "45",
+        "state": false
+      },
+      "enabled": true,
+      "severity": "INFO",
+      "state": false
+    },
+    "node_memory": {
+      "change_time": "2026-12-30T15:51:40Z",
+      "change_value": {
+        "global_threshold": "1",
+        "memory_util": 73.06168757891655,
+        "state": true,
+        "used_memory": 12265123840
+      },
+      "enabled": true,
+      "severity": "WARNING",
+      "state": true
+    },
+    "node_net_throughput": {
+      "change_time": "2026-12-30T15:51:40Z",
+      "change_value": {
+        "global_threshold": "1",
+        "net_used": 326144,
+        "state": true
+      },
+      "enabled": true,
+      "severity": "WARNING",
+      "state": true
+    },
+    "node_persistent_storage": {
+      "change_time": "2026-11-22T11:13:00Z",
+      "change_value": {
+        "global_threshold": "70",
+        "state": false,
+        "storage_util": 18.46492136836309
+      },
+      "enabled": true,
+      "severity": "INFO",
+      "state": false
+    }
+  },
+  "method": "GET",
+  "path": "/v1/nodes/alerts/1",
+  "status": 200
+}
